@@ -12,9 +12,81 @@
 <meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/index.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
+<style>
+/* Opening splash: overlay only — main content stays in the DOM for SEO.
+   Shown only when the inline script below sets data-splash (once per session,
+   never for prefers-reduced-motion, never without JS). */
+.splash{display:none}
+html[data-splash="1"]{overflow:hidden}
+html[data-splash="1"] .splash{display:grid;place-items:center;position:fixed;inset:0;z-index:999;
+  background:radial-gradient(700px 500px at 50% 38%,rgba(255,122,26,.16),transparent 62%),#07090f;
+  opacity:1;transition:opacity .45s ease;cursor:pointer}
+html[data-splash="1"] .splash.leaving{opacity:0;pointer-events:none}
+.splash video{height:100dvh;width:auto;max-width:100vw;object-fit:contain;display:block;
+  box-shadow:0 0 90px rgba(255,122,26,.28)}
+.splash-skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
+  background:rgba(255,255,255,.08);color:#f4f6fb;border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:10px 20px;font:inherit;font-size:.92rem;font-weight:650;cursor:pointer;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:44px;z-index:2}
+.splash-skip:hover{background:rgba(255,176,32,.22);border-color:rgba(255,176,32,.55)}
+.splash-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08)}
+.splash-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff7a1a,#ff5c39);
+  animation:splash-progress 3.2s linear forwards}
+@keyframes splash-progress{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){.splash{display:none!important}}
+</style>
+<script>
+/* Decide before first paint: splash once per session, not for reduced motion. */
+(function(){try{
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(sessionStorage.getItem("drt-splash-seen"))return;
+  document.documentElement.setAttribute("data-splash","1");
+}catch(e){/* storage blocked: no splash, main screen shows directly */}})();
+</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "DailyReels Tools", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/", "description": "Free browser-based tools for reel and Shorts creators by DailyReels Studio."}</script>
 </head>
-<body><header class="site"><div class="wrap">
+<body>
+<div class="splash" id="splash" role="dialog" aria-label="DailyReels Studio opening animation">
+<video id="splash-video" autoplay muted playsinline preload="auto" poster="assets/hero-title-poster.jpg" tabindex="-1">
+<source src="assets/hero-title.mp4" type="video/mp4">
+</video>
+<button class="splash-skip" id="splash-skip" type="button">Skip</button>
+<div class="splash-bar"><i></i></div>
+</div>
+<script>
+/* Opening splash: title video plays, then fades to the main screen.
+   Dismisses on video end, after 3.2s max, on any tap/click, Skip, or Esc.
+   Any load/play failure dismisses instantly — never blocks the site. */
+(function(){
+  var root=document.documentElement;
+  var splash=document.getElementById("splash");
+  if(!splash||root.getAttribute("data-splash")!=="1"){if(splash)splash.remove();return;}
+  var video=document.getElementById("splash-video");
+  var done=false;
+  try{sessionStorage.setItem("drt-splash-seen","1");}catch(e){}
+  function dismiss(){
+    if(done)return;done=true;
+    clearTimeout(timer);
+    splash.classList.add("leaving");
+    setTimeout(function(){
+      root.removeAttribute("data-splash");
+      splash.remove();
+    },460);
+  }
+  var timer=setTimeout(dismiss,3200);
+  splash.addEventListener("click",dismiss);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")dismiss();});
+  if(video){
+    video.addEventListener("ended",dismiss);
+    video.addEventListener("error",dismiss);
+    var src=video.querySelector("source");
+    if(src)src.addEventListener("error",dismiss);
+    var p=video.play();
+    if(p&&p.catch)p.catch(dismiss);
+  }else{dismiss();}
+})();
+</script>
+<header class="site"><div class="wrap">
 <a class="logo" href="index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
 <nav class="main" aria-label="Main">
 <a href="index.html">All Tools</a>
