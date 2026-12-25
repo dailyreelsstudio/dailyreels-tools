@@ -92,26 +92,41 @@ function parseWatchPage(html){
 }
 function getDescription(id){
   var watch='https://www.youtube.com/watch?v='+id;
-  var sources=[
-    function(){return fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(watch),9000)
-      .then(function(r){return r.text();}).then(parseWatchPage);},
-    function(){return fetchT('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(watch),9000)
-      .then(function(r){return r.text();}).then(parseWatchPage);},
-    function(){return fetchJson('https://yt.lemnoslife.com/noKey/videos?part=snippet&id='+id).then(function(d){
+  var jobs=[
+    fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(watch),8000)
+      .then(function(r){return r.text();}).then(parseWatchPage),
+    fetchT('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(watch),8000)
+      .then(function(r){return r.text();}).then(parseWatchPage),
+    fetchJson('https://yt.lemnoslife.com/noKey/videos?part=snippet&id='+id).then(function(d){
       var s=d&&d.items&&d.items[0]&&d.items[0].snippet; if(!s)throw 0;
-      return {title:s.title||'',description:s.description||'',author:s.channelTitle||''};});},
-    function(){return fetchJson('https://pipedapi.kavin.rocks/streams/'+id).then(function(d){
+      return {title:s.title||'',description:s.description||'',author:s.channelTitle||''};}),
+    fetchJson('https://pipedapi.kavin.rocks/streams/'+id).then(function(d){
       if(!d||!d.title)throw 0;
-      return {title:d.title||'',description:d.description||'',author:d.uploader||''};});},
-    function(){return fetchJson('https://yewtu.be/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
+    fetchJson('https://pipedapi-libre.kavin.rocks/streams/'+id).then(function(d){
       if(!d||!d.title)throw 0;
-      return {title:d.title||'',description:d.description||'',author:d.author||''};});}
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
+    fetchJson('https://yewtu.be/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.author||''};}),
+    fetchJson('https://invidious.nerdvpn.de/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.author||''};}),
+    fetchJson('https://inv.nadeko.net/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.author||''};})
   ];
-  var i=0;
-  function next(){ if(i>=sources.length)return Promise.reject(0); return sources[i++]().then(function(d){
-    if(!d.description&&i<sources.length)return next(); return d;
-  }).catch(next); }
-  return next();
+  /* Race all sources in parallel; first real description wins (max ~8s). */
+  return new Promise(function(resolve,reject){
+    var left=jobs.length, settled=false;
+    jobs.forEach(function(j){
+      j.then(function(d){
+        if(settled)return;
+        if(d&&d.description){settled=true;resolve(d);}
+        else if(--left===0)reject(0);
+      }).catch(function(){ if(!settled&&--left===0)reject(0); });
+    });
+  });
 }
 function runYt(){
   var id=ytId(document.getElementById('ytUrl').value);
@@ -130,6 +145,10 @@ function runYt(){
     +'<label for="ytDesc" style="margin-top:16px">Description</label><textarea id="ytDesc" rows="8" readonly>Loading…</textarea>'
     +'<button class="btn secondary" type="button" data-label="Copy description" onclick="copyText(\'ytDesc\',this)">Copy description</button>'
     +'<p id="ytMeta"></p>';
+  fetchJson('https://noembed.com/embed?url=https://www.youtube.com/watch?v='+id).then(function(d){
+    if(d.title)document.getElementById('ytTitle').value=d.title;
+    if(d.author_name)document.getElementById('ytMeta').textContent='Channel: '+d.author_name;
+  }).catch(function(){});
   getDescription(id).then(function(d){
     document.getElementById('ytTitle').value=d.title;
     document.getElementById('ytDesc').value=d.description||'(No description on this video)';
