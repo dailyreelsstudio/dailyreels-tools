@@ -93,6 +93,9 @@ function parseWatchPage(html){
 function getDescription(id){
   var watch='https://www.youtube.com/watch?v='+id;
   var jobs=[
+    fetchJson('https://www.googleapis.com/youtube/v3/videos?part=snippet&id='+id+'&key=AIzaSyAH2NT4Wsl_Hx2AMbCn7CsDXQ3AxMUfLJw').then(function(d){
+      var s=d&&d.items&&d.items[0]&&d.items[0].snippet; if(!s||!s.description)throw 0;
+      return {title:s.title||'',description:s.description||'',author:s.channelTitle||''};}),
     fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(watch),8000)
       .then(function(r){return r.text();}).then(parseWatchPage),
     fetchT('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(watch),8000)
