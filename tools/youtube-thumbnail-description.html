@@ -144,6 +144,14 @@ function getDescription(id){
       .then(function(r){return r.text();}).then(parseWatchPage),
     fetchT('https://proxy.corsfix.com/?https://www.youtube.com/embed/'+id,10000)
       .then(function(r){return r.text();}).then(parseWatchPage),
+    fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({context:{client:{clientName:'WEB',clientVersion:'2.20240101.00.00'}},videoId:id})})
+      .then(function(r){return r.json();}).then(function(d){
+        var v=d&&d.videoDetails; if(!v||!v.shortDescription)throw 0;
+        return {title:v.title||'',description:v.shortDescription||'',author:v.author||''};}),
+    fetch('https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({context:{client:{clientName:'WEB',clientVersion:'2.20240101.00.00'}},videoId:id})})
+      .then(function(r){return r.json();}).then(function(d){
+        var v=d&&d.videoDetails; if(!v||!v.shortDescription)throw 0;
+        return {title:v.title||'',description:v.shortDescription||'',author:v.author||''};}),
   ];
   /* Race all sources in parallel; first real description wins (max ~8s). */
   return new Promise(function(resolve,reject){
