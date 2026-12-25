@@ -106,11 +106,11 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 <p id="shopCount"></p><div class="skin-grid" id="premiumSkins"></div>
 <div class="row" style="margin-top:14px"><button id="shopMore">Show more skins</button></div>
 <h2 class="shop-heading">👕 WARDROBE — 500 CLOTHES</h2>
-<p class="shop-note">250 boy + 250 girl • 200 free • 200 coins/gems • 100 premium real-money</p>
+<p class="shop-note">250 boy + 250 girl • 200 coins • 200 gems • 100 premium real-money</p>
 <div class="shop-controls" id="clothFilters">
 <button data-cloth-filter="all" class="sel">All 500</button><button data-cloth-filter="boy">Boy</button><button data-cloth-filter="girl">Girl</button>
 <select id="clothType" aria-label="Clothing type filter"><option value="all">All types</option><option>Hero</option><option>Villain</option><option>Casual</option><option>Festival</option><option>Sports</option><option>Armor</option><option>Royal</option><option>Street</option><option>Fantasy</option><option>Adventure</option></select>
-<select id="clothAccess" aria-label="Free or paid filter"><option value="all">Free + paid</option><option value="free">Free</option><option value="paid">Paid</option><option value="coins">Coins</option><option value="gems">Gems</option><option value="premium">Premium ₹</option></select>
+<select id="clothAccess" aria-label="Price filter"><option value="all">All clothes</option><option value="paid">Paid</option><option value="coins">Coins</option><option value="gems">Gems</option><option value="premium">Premium ₹</option></select>
 <select id="clothRarity" aria-label="Clothing rarity filter"><option value="all">All rarities</option><option>Common</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythic</option></select>
 <input type="text" id="clothSearch" placeholder="Search clothes" aria-label="Search clothes">
 </div>
@@ -227,7 +227,7 @@ Object.assign(GIRL_PREMIUM[1],{acc:"assassin-hood",emblem:"dagger",hair:"braid",
 const PREMIUM_SKINS=BOY_PREMIUM.concat(GIRL_PREMIUM);
 const ALL_SKINS=SKINS.concat(PREMIUM_SKINS);
 // ---------- Wardrobe: exactly 500 original clothes (250 boy + 250 girl) ----------
-// 200 free, 200 coin/gem shop, 100 premium real-money (INR, locked until verified payment).
+// 200 coin-priced, 200 gem-priced, 100 premium real-money (INR, locked until verified payment). No free clothes.
 // Deterministic combinations of type, garment, colors, pattern, cape, hat and accessory.
 const CLOTH_TYPES=[
  {type:"Hero",tops:["Hero Jacket","Valor Coat","Champion Suit","Guardian Vest","Bright Armor"],bottoms:["Hero Trousers","Valor Pants","Champion Leggings"],hats:["hero-mask","cap","headband","crown"],accs:["badge","scarf","gloves","belt"]},
@@ -246,8 +246,8 @@ const CLOTH_PATTERNS=["stripes","dots","stars","diamonds","checks","plain","zigz
 const CLOTH_CAPES=["cape","split-cape","scarf","none"];
 function makeClothes(){const out=[];
  for(let i=0;i<500;i++){const gender=i<250?"boy":"girl",j=i%250,def=CLOTH_TYPES[i%10];
-  const access=j<100?"free":j<200?(j%2?"gems":"coins"):"premium";
-  const rarity=access==="free"?(j%4===3?"Rare":"Common"):access==="premium"?(j>=240?"Mythic":j>=225?"Legendary":"Epic"):(j%3===2?"Epic":"Rare");
+  const access=j<200?(j%2?"gems":"coins"):"premium";
+  const rarity=j<100?(j%4===3?"Rare":"Common"):access==="premium"?(j>=240?"Mythic":j>=225?"Legendary":"Epic"):(j%3===2?"Epic":"Rare");
   const pal=PREMIUM_PALETTES[(i*7+Math.floor(i/10))%PREMIUM_PALETTES.length];
   const top=def.tops[(i*3+Math.floor(i/25))%def.tops.length];
   const name=CLOTH_FIRST[i%25]+" "+CLOTH_SECOND[Math.floor(i/25)%20]+" "+top;
@@ -255,8 +255,8 @@ function makeClothes(){const out=[];
     label:"+"+(rarity==="Mythic"?3:rarity==="Legendary"?2:1)+"% "+(i%2?"XP":"coins")+" (cosmetic bonus)"}
    :{type:"none",value:0,label:"Cosmetic only"};
   out.push({id:"cloth-"+String(i+1).padStart(3,"0"),name,gender,type:def.type,access,rarity,
-   priceCoins:access==="coins"?150+((j*37)%18)*75:0,
-   priceGems:access==="gems"?3+((j*7)%16)*2:0,
+   priceCoins:access==="coins"?(rarity==="Epic"?800+((j*37)%9)*75:rarity==="Rare"?300+((j*37)%10)*50:100+((j*37)%8)*25):0,
+   priceGems:access==="gems"?(rarity==="Epic"?18+((j*7)%9)*2:rarity==="Rare"?8+((j*7)%8):2+((j*7)%5)):0,
    priceINR:access==="premium"?(rarity==="Mythic"?199:rarity==="Legendary"?149:99):0,
    top,bottom:def.bottoms[(i*5)%def.bottoms.length],cape:CLOTH_CAPES[(i+Math.floor(i/10))%4],
    hat:def.hats[(i*7)%def.hats.length],accessory:def.accs[(i*3)%def.accs.length],
@@ -282,13 +282,17 @@ br:svgIcon("#fb2c55","<circle cx='12' cy='12' r='9' stroke-dasharray='3.5 3'/><c
 endless:svgIcon("#34d399","<path d='M18.6 7.2c2.4 0 3.9 2.1 3.9 4.8s-1.5 4.8-3.9 4.8c-4.8 0-8.4-9.6-13.2-9.6C3 7.2 1.5 9.3 1.5 12s1.5 4.8 3.9 4.8c4.8 0 8.4-9.6 13.2-9.6z'/>"),
 team:svgIcon("#60a5fa","<path d='M5 21V4'/><path d='M5 4h8l-2.5 3L13 10H5z' fill='#f43f5e' stroke='#f43f5e'/><path d='M19 21V9'/><path d='M19 9h-7l2.2 2.7L12 14.5h7z' fill='#38bdf8' stroke='#38bdf8'/>"),
 challenge:svgIcon("#fb923c","<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5.2'/><path d='m12 8.6 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L8.7 11l2.3-.3z' fill='currentColor' stroke='none'/>")};
-let save; try{save=JSON.parse(localStorage.getItem("dominionArena")||"null")}catch(e){}
+let save; try{save=JSON.parse(localStorage.getItem("dominionArena")||"null")}catch(e){} const hadSave=!!save;
 save=Object.assign({name:"NightPlayer",coins:250,gems:5,xp:0,level:1,matches:0,wins:0,kills:0,best:0,skin:"nova",owned:["nova"],premiumOwned:[],clothesOwned:[],outfit:null,music:true,sfx:true,sens:11,fx:false,vibration:true,day:"",claimed:{},diff:"medium",mapLabel:"Classic Arena",mapPoly:null,mapStates:null,mapCities:null,adConsent:null,childSafe:true,removeAds:false},save||{});
 if(!Array.isArray(save.owned))save.owned=["nova"];if(!Array.isArray(save.premiumOwned))save.premiumOwned=[];
 save.premiumOwned=save.premiumOwned.filter(id=>PREMIUM_SKINS.some(s=>s.id===id));
 if(!Array.isArray(save.clothesOwned))save.clothesOwned=[];
-save.clothesOwned=save.clothesOwned.filter(id=>CLOTHES.some(c=>c.id===id&&c.access!=="free"&&c.access!=="premium"||CLOTHES.some(x=>x.id===id&&x.access==="premium")));
-function ownsClothes(cloth){return !!cloth&&(cloth.access==="free"||save.clothesOwned.includes(cloth.id))}
+save.clothesOwned=save.clothesOwned.filter(id=>CLOTHES.some(c=>c.id===id));
+// Migration: clothes that used to be free (first 100 per gender) are now coin/gem priced.
+// Existing players keep every formerly-free item they owned; new players start with none.
+if(!hadSave)save.clothesV2=true;
+else if(!save.clothesV2){for(const c of CLOTHES){const n=+c.id.slice(6);if((n<=100||(n>250&&n<=350))&&!save.clothesOwned.includes(c.id))save.clothesOwned.push(c.id)}save.clothesV2=true;persist()}
+function ownsClothes(cloth){return !!cloth&&save.clothesOwned.includes(cloth.id)}
 function equippedClothes(){const cloth=CLOTHES.find(c=>c.id===save.outfit);return ownsClothes(cloth)?cloth:null}
 if(save.outfit&&!equippedClothes())save.outfit=null;
 function clothesBoost(type){const cloth=equippedClothes();return cloth&&cloth.boost.type===type?cloth.boost.value:0}
@@ -920,7 +924,7 @@ let clothFilter="all",clothType="all",clothAccess="all",clothRarity="all",clothQ
 function filteredClothes(){const q=clothQuery.trim().toLowerCase();
  return CLOTHES.filter(c=>(clothFilter==="all"||c.gender===clothFilter)
   &&(clothType==="all"||c.type===clothType)
-  &&(clothAccess==="all"||c.access===clothAccess||(clothAccess==="paid"&&c.access!=="free"))
+  &&(clothAccess==="all"||clothAccess==="paid"||c.access===clothAccess)
   &&(clothRarity==="all"||c.rarity===clothRarity)
   &&(!q||(c.name+" "+c.gender+" "+c.type+" "+c.rarity+" "+c.access+" "+c.top+" "+c.bottom+" "+c.pattern).toLowerCase().includes(q)))}
 function filteredPremiumSkins(){const q=shopQuery.trim().toLowerCase();
@@ -946,14 +950,14 @@ function renderShop(){
  const clothList=filteredClothes(),clothShown=clothList.slice(0,clothLimit);
  $("clothCount").textContent="Showing "+clothShown.length+" of "+clothList.length+" clothes (500 total: 250 boy + 250 girl)";
  $("clothGrid").innerHTML=clothShown.map(c=>{const own=ownsClothes(c),equipped=save.outfit===c.id;
-  const price=c.access==="free"?"FREE":c.access==="coins"?"🪙 "+c.priceCoins:c.access==="gems"?"💎 "+c.priceGems:"🔒 ₹"+c.priceINR;
+  const price=c.access==="coins"?"🪙 "+c.priceCoins:c.access==="gems"?"💎 "+c.priceGems:"🔒 ₹"+c.priceINR;
   const action=own?(equipped?"EQUIPPED":"Equip"):c.access==="premium"?"Buy ₹"+c.priceINR:"Buy";
   return "<div class='skin cloth-card"+(c.access==="premium"?" premium-cloth":"")+" rarity-"+c.rarity+"'><canvas width='120' height='120' data-prev-cloth='"+c.id+"'></canvas>"
   +"<span class='role'>"+c.gender+" • "+c.type+"</span><b>"+c.name+"</b>"
   +"<span class='rarity-tag "+c.rarity+"'>"+c.rarity+"</span>"
   +"<small>"+c.top+" • "+c.bottom+" • "+c.pattern+"</small>"
   +"<span class='boost'>"+(c.access==="premium"?"⚡ "+c.boost.label:"Cosmetic")+"</span>"
-  +"<span class='price'>"+(own&&c.access!=="free"?"Owned":price)+"</span>"
+  +"<span class='price'>"+(own?"Owned":price)+"</span>"
   +(c.access==="premium"&&!own?"<small>Real money only</small>":"")
   +"<button class='buy' data-buy-cloth='"+c.id+"'>"+action+"</button></div>"}).join("")||"<p class='shop-note'>No clothes match this search.</p>";
  $("clothMore").style.display=clothList.length>clothShown.length?"":"none";
