@@ -19,6 +19,10 @@ button:active{transform:scale(.97)} .play{background:linear-gradient(90deg,#e509
 .mode-icon{flex:0 0 auto;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--mc,#7dd3fc);background:linear-gradient(145deg,#ffffff22,#ffffff08);border:1px solid var(--mc,#7dd3fc);box-shadow:0 0 14px -2px var(--mc,#7dd3fc),inset 0 0 10px #ffffff22}
 .mode-icon svg{width:20px;height:20px;display:block;filter:drop-shadow(0 0 4px var(--mc,#7dd3fc))}
 .mode.sel{outline:3px solid #38bdf8;background:#123}.mode.sel .mode-icon{background:linear-gradient(145deg,#ffffff38,#ffffff12)}
+.mode{background:#26264d;border:1px solid #ffffff2e;border-radius:14px;padding:13px 14px;color:#fff}
+.mode-actions{display:flex;gap:7px;margin-top:10px}.mode-actions button{flex:1;padding:9px 6px;font-size:13px;border-radius:10px}
+.mode-actions .solo-btn{background:#1e3a5f}.mode-actions .multi-btn{background:linear-gradient(90deg,#0369a1,#7c3aed)}
+.queue-count{font-size:54px;font-weight:950;text-align:center;color:#7dd3fc;line-height:1;margin:10px 0}
 .stat{background:#ffffff14;border-radius:12px;padding:8px 12px;font-weight:800}
 input[type=text]{background:#0b0b24;color:#fff;border:1px solid #ffffff3a;border-radius:12px;padding:12px;font-size:16px;width:min(260px,100%)}
 .hidden{display:none!important}
@@ -95,7 +99,7 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 <div class="row" style="margin:14px 0"><input type="text" id="pname" maxlength="16" placeholder="Your player name"></div>
 <div class="row" id="modes"></div>
 <div class="row" style="margin-top:12px"><button id="mapBtn">🗺 Maps: <span id="mapLabel">Classic Arena</span></button></div>
-<div class="row" style="margin:18px 0"><button class="play" id="playBtn">▶ PLAY</button><button class="play" id="roomBtn" style="background:linear-gradient(90deg,#0369a1,#22d3ee,#a855f7)">👥 CUSTOM ROOM</button></div>
+<div class="row" style="margin:18px 0"><button class="play" id="playBtn">▶ PLAY SOLO</button><button class="play" id="roomBtn" style="background:linear-gradient(90deg,#0369a1,#22d3ee,#a855f7)">👥 CUSTOM ROOM</button></div>
 <div class="row"><button data-open="shop">🛍 Shop</button><button data-open="missions">🎯 Missions</button><button data-open="settings">⚙ Settings</button><button id="soundBtn">🔊 Sound</button></div>
 <div id="banner" class="hidden">TEST AD — banner (menus only)</div>
 <p class="small">Free browser game by Nightmare Studio • Progress saves on this device • Map outlines: Natural Earth (public domain), simplified • City positions: © OpenStreetMap contributors<br>Touch joystick / swipe • WASD / arrows • Shift or BOOST = speed</p>
@@ -118,6 +122,14 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 </div>
 <p class="small" id="roomNote"></p>
 <div class="row" style="margin-top:14px"><button data-close>Back</button></div></div></div>
+<div class="panel hidden" id="queue"><div class="card"><h1 style="font-size:36px">🌐 MULTIPLAYER</h1>
+<p class="sub" id="queueModeLabel"></p>
+<div class="queue-count" id="queueCount">10</div>
+<p class="room-status" id="queueStatus"></p>
+<div class="room-list" id="queuePlayers"></div>
+<p class="small" id="queueNote"></p>
+<div class="row" style="margin-top:14px"><button class="play" id="queueStartBtn" style="font-size:18px;padding:13px 30px">▶ START NOW</button><button id="queueCancelBtn">Cancel queue</button></div>
+</div></div>
 <div class="panel hidden" id="shop"><div class="card"><h1 style="font-size:36px">SKIN SHOP</h1><p class="sub" id="coinsLine"></p>
 <h2 class="shop-heading">🪙💎 BUY COINS &amp; GEMS</h2>
 <p class="shop-note">Real-money packs • Payment setup coming soon — packs unlock when payments go live</p>
@@ -911,6 +923,16 @@ const ROOM_SERVER=(window.DOMINION_ROOM_CONFIG&&window.DOMINION_ROOM_CONFIG.serv
 let room=null,roomWs=null,roomLastSend=0;
 function makeRoomCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c}
 function parseRoomCode(v){const m=String(v||"").toUpperCase().match(/[A-Z0-9]{4,8}/);return m?m[0]:""}
+const escHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Public queue: everyone picking the same mode+map inside the same 10-second
+// window lands in the same room code with the same seed, then starts together
+// on the countdown. Rivals fill any empty slots.
+const QUEUE_WINDOW_MS=10000;
+function hashStr(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function queueBucket(now){return Math.floor((now||Date.now())/QUEUE_WINDOW_MS)}
+function queueCodeFor(modeId,mapLabel,bucket){const h=hashStr(modeId+"|"+mapLabel+"|"+bucket);
+ return "Q"+h.toString(36).toUpperCase().padStart(7,"0").slice(-7)}
+function queueSeedFor(code){return hashStr("seed|"+code)||1}
 function roomSettings(){return{mode:mode.id,mapLabel:currentMap.label,diff:save.diff||"medium",seed:room?room.seed:0}}
 function roomLink(){const u=new URL(location.href);u.search="";const st=roomSettings();
  u.searchParams.set("room",room.code);u.searchParams.set("mode",st.mode);u.searchParams.set("diff",st.diff);
@@ -922,44 +944,74 @@ function applyMapByLabel(label){if(!label||label==="Classic Arena"){currentMap={
 function applyRoomSettings(st){if(!st)return;const m=MODES.find(x=>x.id===st.mode);if(m)mode=m;
  if(DIFF[st.diff])save.diff=st.diff;if(st.mapLabel)applyMapByLabel(st.mapLabel);
  if(room&&st.seed)room.seed=+st.seed;persist();renderMenu();renderRoom()}
-function openRoom(code,settings,isHost){
+function openRoom(code,settings,isHost,kind){
  const name=($("roomName").value.trim()||$("pname").value.trim()||save.name||"NightPlayer").slice(0,16);
  save.name=name;persist();
- room={code,host:!!isHost,myId:"p"+Math.random().toString(36).slice(2,9),name,
+ room={code,host:!!isHost,kind:kind||"custom",myId:"p"+Math.random().toString(36).slice(2,9),name,
   seed:(settings&&settings.seed)||Math.floor(Math.random()*1e9)+1,
-  players:[{id:"me",name,host:!!isHost}],remote:{},connected:false,started:false};
+  players:[{id:"me",name,host:!!isHost}],remote:{},connected:false,started:false,queueEndsAt:0,queueTimer:null};
  room.myId=room.players[0].id="me-"+room.myId;
  if(settings)applyRoomSettings(settings);
- $("roomLobby").classList.remove("hidden");renderRoom();connectRoom()}
+ if(room.kind==="public"){renderQueue()}else{$("roomLobby").classList.remove("hidden");renderRoom()}
+ connectRoom()}
 function connectRoom(){if(!room)return;
- if(!ROOM_SERVER){room.connected=false;renderRoom();return}
+ if(!ROOM_SERVER){room.connected=false;renderRoom();renderQueue();return}
  try{roomWs=new WebSocket(ROOM_SERVER.replace(/\/$/,"")+"/room/"+room.code+"?name="+encodeURIComponent(room.name)+"&host="+(room.host?1:0));
-  roomWs.onopen=()=>{room.connected=true;roomSend({type:"settings",settings:roomSettings()});renderRoom()};
-  roomWs.onclose=()=>{room.connected=false;renderRoom()};
-  roomWs.onerror=()=>{room.connected=false;renderRoom()};
+  roomWs.onopen=()=>{room.connected=true;if(room.kind!=="public")roomSend({type:"settings",settings:roomSettings()});renderRoom();renderQueue()};
+  roomWs.onclose=()=>{room.connected=false;renderRoom();renderQueue()};
+  roomWs.onerror=()=>{room.connected=false;renderRoom();renderQueue()};
   roomWs.onmessage=ev=>{let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
-   if(msg.type==="lobby"){room.players=msg.players||room.players;const me=room.players.find(x=>x.name===room.name);if(me)room.myId=me.id;renderRoom()}
-   else if(msg.type==="settings"&&!room.host)applyRoomSettings(msg.settings);
-   else if(msg.type==="start"&&!room.host){applyRoomSettings(msg.settings);startRoomMatch()}
+   if(msg.type==="lobby"){room.players=msg.players||room.players;const me=room.players.find(x=>x.name===room.name);if(me)room.myId=me.id;renderRoom();renderQueue()}
+   else if(msg.type==="settings"&&!room.host&&room.kind!=="public")applyRoomSettings(msg.settings);
+   else if(msg.type==="start"&&!room.host&&room.kind!=="public"){applyRoomSettings(msg.settings);startRoomMatch()}
    else if(msg.type==="state"&&msg.from!==room.myId){room.remote[msg.from]=msg.state;updateFriendBoard()}};
- }catch(e){room.connected=false;renderRoom()}}
+ }catch(e){room.connected=false;renderRoom();renderQueue()}}
 function roomSend(obj){if(roomWs&&roomWs.readyState===1)roomWs.send(JSON.stringify(obj))}
 function renderRoom(){if(!room)return;$("roomCodeText").textContent=room.code;
  $("roomMode").innerHTML=MODES.map(m=>"<option value='"+m.id+"'"+(m===mode?" selected":"")+">"+m.name+"</option>").join("");
  $("roomDiff").value=save.diff||"medium";
  $("roomMode").disabled=$("roomDiff").disabled=!room.host;
  $("roomMapLabel").textContent="Map: "+currentMap.label+(room.host?" (change it in Maps before creating)":"");
- $("roomPlayers").innerHTML=room.players.map(x=>"<div class='room-player'><span>👤 "+x.name+(x.id===room.myId?" (you)":"")+"</span><span>"+(x.host?"👑 Host":"Ready")+"</span></div>").join("");
+ $("roomPlayers").innerHTML=room.players.map(x=>"<div class='room-player'><span>👤 "+escHtml(x.name)+(x.id===room.myId?" (you)":"")+"</span><span>"+(x.host?"👑 Host":"Ready")+"</span></div>").join("");
  $("roomStatus").textContent=room.connected?"🟢 Live room connected — friends in this lobby play together."
   :"🟡 Invite-link room — share the link; friends join the same mode, map and seed. Live sync turns on after the free room server is deployed.";
  $("roomNote").textContent=room.host?"You are the host. Choose mode and difficulty, share the invite, then Start Together."
   :"Waiting for the host. You can also press Start Together to begin with the same settings.";
  $("startRoomBtn").textContent=room.host?"▶ START TOGETHER":"▶ START (same settings)"}
-function startRoomMatch(){if(!room)return;room.started=true;$("room").classList.add("hidden");startMatch()}
+function startRoomMatch(){if(!room)return;room.started=true;clearInterval(room.queueTimer);
+ $("room").classList.add("hidden");$("queue").classList.add("hidden");startMatch()}
+function leaveRoom(){if(room)clearInterval(room.queueTimer);
+ if(roomWs){try{roomWs.onclose=null;roomWs.close()}catch(e){}roomWs=null}
+ room=null;$("friendBoard").classList.add("hidden")}
+function renderQueue(){if(!room||room.kind!=="public")return;
+ $("queueModeLabel").textContent=mode.name+" • "+currentMap.label+" • Public queue "+room.code;
+ const left=Math.max(0,Math.ceil((room.queueEndsAt-Date.now())/1000));
+ $("queueCount").textContent=left;
+ const others=room.players.filter(x=>x.id!==room.myId).length;
+ $("queueStatus").textContent=room.connected
+  ?"🟢 Live queue connected — "+room.players.length+" player"+(room.players.length===1?"":"s")+" here. Starting together in "+left+"s."
+  :"🟡 Queue server not connected — no live players are shown. Match starts in "+left+"s with rivals filling empty slots.";
+ $("queuePlayers").innerHTML=room.players.map(x=>"<div class='room-player'><span>👤 "+escHtml(x.name)+(x.id===room.myId?" (you)":"")+"</span><span>Ready</span></div>").join("")
+  +(others===0?"<div class='room-player'><span>Waiting for players…</span><span></span></div>":"");
+ $("queueNote").textContent=room.connected
+  ?"Players in this queue play the same mode, map and seed. Live positions and land % show on the minimap and leaderboard."
+  :"Multiplayer live sync turns on when the free room server is connected. Until then this starts the same mode and map with rivals — it does not claim real players are online."}
+function joinPublicQueue(modeId){const m=MODES.find(x=>x.id===modeId);if(m)mode=m;
+ audio();leaveRoom();
+ const now=Date.now(),bucket=queueBucket(now),code=queueCodeFor(mode.id,currentMap.label,bucket);
+ $("roomName").value=save.name;
+ openRoom(code,{mode:mode.id,diff:save.diff||"medium",seed:queueSeedFor(code),mapLabel:currentMap.label},false,"public");
+ room.queueEndsAt=(bucket+1)*QUEUE_WINDOW_MS;
+ $("menu").classList.add("hidden");$("queue").classList.remove("hidden");renderQueue();
+ clearInterval(room.queueTimer);
+ room.queueTimer=setInterval(()=>{if(!room||room.kind!=="public"){clearInterval(room&&room.queueTimer);return}
+  renderQueue();if(Date.now()>=room.queueEndsAt)startRoomMatch()},200)}
+$("queueStartBtn").onclick=()=>startRoomMatch();
+$("queueCancelBtn").onclick=()=>{leaveRoom();$("queue").classList.add("hidden");$("menu").classList.remove("hidden");renderMenu()};
 function updateFriendBoard(){const el=$("friendBoard");if(!room||!room.connected||!Object.keys(room.remote).length){el.classList.add("hidden");return}
  el.classList.remove("hidden");
  const rows=Object.values(room.remote).sort((a,b)=>b.pct-a.pct);
- el.innerHTML="<div><b>👥 Friends</b><b>land</b></div>"+rows.map(r=>"<div><span>"+r.name+(r.alive?"":" 💀")+"</span><b>"+(+r.pct).toFixed(1)+"% • ⚔"+r.kills+"</b></div>").join("")}
+ el.innerHTML="<div><b>👥 "+(room.kind==="public"?"Players":"Friends")+"</b><b>land</b></div>"+rows.map(r=>"<div><span>"+escHtml(r.name)+(r.alive?"":" 💀")+"</span><b>"+(+r.pct).toFixed(1)+"% • ⚔"+r.kills+"</b></div>").join("")}
 function roomTick(){if(!room||!room.connected||!running)return;const now=performance.now();
  if(now-roomLastSend<250)return;roomLastSend=now;const me=players[0];if(!me)return;
  roomSend({type:"state",state:{name:room.name,x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,
@@ -1158,8 +1210,13 @@ $("clothSearch").oninput=e=>{clothQuery=e.target.value;clothLimit=24;renderShop(
 $("clothMore").onclick=()=>{clothLimit+=24;renderShop()};
 $("clothNone").onclick=()=>{save.outfit=null;persist();renderShop();$("shopStatus").textContent="Outfit removed."};
 function renderMenu(){$("pname").value=save.name;$("profile").innerHTML="<span class='stat'>⭐ Level "+save.level+"</span><span class='stat'>🪙 "+save.coins+"</span><span class='stat'>💎 "+save.gems+"</span><span class='stat'>🏆 "+save.wins+" wins</span><span class='stat'>Best "+save.best+"%</span>";
- $("modes").innerHTML=MODES.map(m=>"<button class='mode"+(m===mode?" sel":"")+"' data-mode='"+m.id+"' aria-label='"+m.name+" mode'><b>"+(MODE_ICONS[m.id]||"")+m.name+"</b><span class='mode-desc'>"+m.desc+"</span></button>").join("");
- document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=MODES.find(m=>m.id===b.dataset.mode);tone(600,.07);renderMenu()});
+ $("modes").innerHTML=MODES.map(m=>"<div class='mode"+(m===mode?" sel":"")+"' data-mode-card='"+m.id+"'><b>"+(MODE_ICONS[m.id]||"")+m.name+"</b><span class='mode-desc'>"+m.desc+"</span>"+
+  "<span class='mode-actions'><button class='solo-btn' data-solo='"+m.id+"' aria-label='Play "+m.name+" solo'>▶ Solo</button>"+
+  "<button class='multi-btn' data-multi='"+m.id+"' aria-label='Play "+m.name+" multiplayer'>🌐 Multiplayer</button></span></div>").join("");
+ document.querySelectorAll("[data-mode-card]").forEach(c=>c.onclick=e=>{if(e.target.closest("button"))return;
+  mode=MODES.find(m=>m.id===c.dataset.modeCard);tone(600,.07);renderMenu()});
+ document.querySelectorAll("[data-solo]").forEach(b=>b.onclick=()=>{mode=MODES.find(m=>m.id===b.dataset.solo);leaveRoom();startMatch()});
+ document.querySelectorAll("[data-multi]").forEach(b=>b.onclick=()=>joinPublicQueue(b.dataset.multi));
  renderShop();
  const today=new Date().toDateString();if(save.day!==today){save.day=today;save.claimed={};persist()}
  const ms=[["play3","Play 3 matches",Math.min(3,save.matches),3,MISSION_REWARDS.play3],["win1","Win 1 match",Math.min(1,save.wins),1,MISSION_REWARDS.win1],["kill5","Eliminate 5 rivals",Math.min(5,save.kills),5,MISSION_REWARDS.kill5],["land10","Reach 10% territory",Math.min(10,save.best),10,MISSION_REWARDS.land10]];
@@ -1175,7 +1232,7 @@ function renderMenu(){$("pname").value=save.name;$("profile").innerHTML="<span c
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&b.id!=="boost"&&!b.disabled)haptic("tap")},true);
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{audio();$(b.dataset.open).classList.remove("hidden");renderMenu()});
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$("menu").classList.remove("hidden");renderMenu()});
-$("playBtn").onclick=startMatch;$("againBtn").onclick=startMatch;
+$("playBtn").onclick=()=>{leaveRoom();startMatch()};$("againBtn").onclick=startMatch;
 $("pauseBtn").onclick=()=>{paused=true;$("pause").classList.remove("hidden")};
 $("resumeBtn").onclick=()=>{paused=false;$("pause").classList.add("hidden");lastT=performance.now()};
 $("quitBtn").onclick=()=>{$("pause").classList.add("hidden");endMatch(false,"Quit.")};
@@ -1197,7 +1254,7 @@ renderMenu();
 if(save.adConsent===null)$("consent").classList.remove("hidden");
 window.__dominion={get G(){return G},get owner(){return owner},get trail(){return trail},get mask(){return mask},
  get playable(){return playableCount},get players(){return players},get deathFx(){return deathFx},get parts(){return parts},get elapsed(){return elapsed},startResultAnim,startPreviewAnim,capture,buildMask,pointInPoly,selectedMap,
- setMap(m){currentMap=m},makeRoomCode,parseRoomCode,roomLink,openRoom,getRoom(){return room},applyRoomSettings,haptic,HAPTIC_PATTERNS,adLoaded,shouldShowInterstitial,canRevive,MAPDATA,
+ setMap(m){currentMap=m},makeRoomCode,parseRoomCode,roomLink,openRoom,getRoom(){return room},applyRoomSettings,queueCodeFor,queueSeedFor,queueBucket,joinPublicQueue,leaveRoom,renderQueue,haptic,HAPTIC_PATTERNS,adLoaded,shouldShowInterstitial,canRevive,MAPDATA,
  setSave(k,v){save[k]=v},getSave(){return save},stepPlayer,spawn,startMatch,eliminate,setMode(m){mode=MODES.find(x=>x.id===m)},SKINS,PREMIUM_SKINS,ALL_SKINS,CLOTHES,filteredPremiumSkins,filteredClothes,purchasePremiumSkin,purchaseClothes,CURRENCY_PACKS,purchasePack,matchRewards,MISSION_REWARDS,endMatch,equippedSkin,ownsSkin,equippedClothes,ownsClothes,drawCharacter,animProfile,renderShop,setClothFilter(f,t,a,r,q){clothFilter=f||"all";clothType=t||"all";clothAccess=a||"all";clothRarity=r||"all";clothQuery=q||"";clothLimit=1000;renderShop()},setShopFilter(f,r,q){shopFilter=f||"all";shopRarity=r||"all";shopQuery=q||"";shopLimit=1000;renderShop()}};
 // attract background
 buildMask();players=[spawn(1,false,60,60,0)];owner.fill(0);for(let y=52;y<69;y++)for(let x=52;x<69;x++)if(mask[idx(x,y)])owner[idx(x,y)]=1;markTerrDirty();draw();
