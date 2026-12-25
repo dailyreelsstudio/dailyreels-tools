@@ -114,7 +114,7 @@ function getDescription(id){
       return {title:d.title||'',description:d.description||'',author:d.author||''};}),
     fetchJson('https://inv.nadeko.net/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
       if(!d||!d.title)throw 0;
-      return {title:d.title||'',description:d.description||'',author:d.author||''};})
+      return {title:d.title||'',description:d.description||'',author:d.author||''};}),
     fetchJson('https://pipedapi.adminforge.de/streams/'+id).then(function(d){
       if(!d||!d.title)throw 0;
       return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
