@@ -132,3 +132,8 @@ nav.main .tool-search{width:200px;max-width:60vw;margin:0}
 nav.main .tool-search label{display:none}
 nav.main .tool-search input{padding:8px 14px;font-size:.92rem}
 @media(max-width:560px){nav.main .tool-search{width:100%;max-width:none;margin-top:6px}}
+
+.tool-search{position:relative}
+.tool-suggest{position:absolute;top:calc(100% + 8px);left:0;right:0;min-width:240px;background:#12151f;border:1px solid rgba(255,255,255,.16);border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5);z-index:60;text-align:left}
+.tool-suggest a{display:block;padding:11px 14px;color:#fff;font-size:.94rem;font-weight:550}
+.tool-suggest a:hover{background:rgba(229,9,20,.18);text-decoration:none}

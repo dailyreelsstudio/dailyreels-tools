@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/index.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=navsearch1">
+<link rel="stylesheet" href="assets/style.css?v=suggest1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "DailyReels Tools", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/", "description": "Free browser-based tools for reel and Shorts creators by DailyReels Studio."}</script>
 </head>
 <body>
@@ -23,7 +23,7 @@
 <a href="tools/copyright-risk-checker.html">Copyright</a>
 <a href="tools/hashtag-generator.html">Hashtags</a>
 <a href="about.html">About</a>
-<div class="tool-search"><label for="toolSearch">Search tools</label><input type="search" id="toolSearch" placeholder="Search tools… e.g. thumbnail, caption, hashtag" autocomplete="off"><p id="toolSearchNone" hidden>No tool found. Try another word.</p></div>
+<div class="tool-search"><label for="toolSearch">Search tools</label><input type="search" id="toolSearch" placeholder="Search tools… e.g. thumbnail, caption, hashtag" autocomplete="off"><div id="toolSuggest" class="tool-suggest" hidden></div><p id="toolSearchNone" hidden>No tool found. Try another word.</p></div>
 </nav></div></header><main>
 <section class="hero"><div class="wrap hero-grid">
 <div class="hero-copy">
@@ -90,6 +90,32 @@
       c.style.display=hit?'':'none'; if(hit)shown++;
     });
     if(none)none.hidden=shown>0;
+    showSuggest(q);
+  });
+  var box=document.getElementById('toolSuggest');
+  function showSuggest(q){
+    if(!box)return;
+    if(!q){box.hidden=true;box.innerHTML='';return;}
+    var hits=cards.filter(function(c){
+      var t=(c.querySelector('h3')||{}).textContent||'';
+      return t.toLowerCase().indexOf(q)>-1||c.textContent.toLowerCase().indexOf(q)>-1;
+    });
+    if(!hits.length){box.hidden=true;box.innerHTML='';return;}
+    box.innerHTML=hits.map(function(c){
+      var t=(c.querySelector('h3')||{}).textContent||'Tool';
+      return '<a href="'+c.getAttribute('href')+'">'+t+'</a>';
+    }).join('');
+    box.hidden=false;
+  }
+  input.addEventListener('focus',function(){showSuggest(input.value.trim().toLowerCase());});
+  document.addEventListener('click',function(e){
+    if(box&&!e.target.closest('.tool-search'))box.hidden=true;
+  });
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&box)box.hidden=true;
+    if(e.key==='Enter'&&box&&!box.hidden){
+      var first=box.querySelector('a'); if(first)location.href=first.getAttribute('href');
+    }
   });
 })();
 </script>
