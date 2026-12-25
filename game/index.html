@@ -140,13 +140,14 @@ function music(on){clearInterval(musicTimer);if(!on||!save.music)return;audio();
 // ---------- Arena ----------
 const G=120,CELL=13;let mask=new Uint8Array(G*G).fill(1),playableCount=G*G,colorById={};
 let currentMap={label:save.mapLabel||"Classic Arena",poly:save.mapPoly||null,states:save.mapStates||null,cities:save.mapCities||null};let owner=new Int16Array(G*G),trail=new Int16Array(G*G),players=[],parts=[],running=false,paused=false,timeLeft=0,elapsed=0,lastT=0,shake=0,shrink=1,killsMatch=0,capturedMatch=0;
+let terrPaths={},terrDirty=true;function markTerrDirty(){terrDirty=true}
 const NAMES=["ShadowFox","NeonViper","BlazeWolf","GhostByte","TurboNova","DarkOrbit","PixelRogue","StormByte","VoidRunner","LaserLynx","EchoStrike","FrostByte","SolarFang","NightPulse","RogueWave","CyberOwl"];
 const COLORS=["#38bdf8","#a855f7","#22c55e","#f59e0b","#ec4899","#06b6d4","#84cc16","#f97316","#818cf8","#2dd4bf"];
 const idx=(x,y)=>y*G+x, inG=(x,y)=>x>=0&&y>=0&&x<G&&y<G;
 function botName(){return NAMES[ri(0,NAMES.length-1)]+ri(100,999)}
 function spawn(id,isBot,x,y,team){const skin=isBot?SKINS[ri(0,SKINS.length-1)]:SKINS.find(s=>s.id===save.skin)||SKINS[0];
- const p={id,isBot,team:team||0,name:isBot?botName():(save.name||"NightPlayer"),x,y,angle:rnd(0,6.28),targetAngle:0,speed:9.6,alive:true,outside:false,trailCells:[],color:isBot?(mode.id==="team"?(team?"#38bdf8":"#f43f5e"):COLORS[(id-1)%COLORS.length]):skin.body,skin,aiT:0,homeT:0,person:["defensive","aggressive","strategic","unpredictable","expert"][ri(0,4)],boost:false,trailAge:0,protect:elapsed+2.5};
- p.targetAngle=p.angle;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy<=10&&inG(x+dx,y+dy)&&mask[idx(x+dx,y+dy)])owner[idx(x+dx,y+dy)]=id}colorById[id]=p.color;return p}
+ const p={id,isBot,team:team||0,name:isBot?botName():(save.name||"NightPlayer"),x,y,angle:rnd(0,6.28),targetAngle:0,speed:9.6,alive:true,outside:false,trailCells:[],pathPts:[],angVel:0,color:isBot?(mode.id==="team"?(team?"#38bdf8":"#f43f5e"):COLORS[(id-1)%COLORS.length]):skin.body,skin,aiT:0,homeT:0,person:["defensive","aggressive","strategic","unpredictable","expert"][ri(0,4)],boost:false,trailAge:0,protect:elapsed+2.5};
+ p.targetAngle=p.angle;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy<=10&&inG(x+dx,y+dy)&&mask[idx(x+dx,y+dy)])owner[idx(x+dx,y+dy)]=id}colorById[id]=p.color;markTerrDirty();return p}
 function territory(id){let n=0;for(let i=0;i<owner.length;i++)if(owner[i]===id)n++;return n}
 function pointInPoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside}return inside}
@@ -156,7 +157,7 @@ function findSpot(fx,fy){let bx=G/2,by=G/2,bd=1e9;for(let y=4;y<G-4;y++)for(let 
  const d=(x-fx*G)**2+(y-fy*G)**2;if(d<bd){bd=d;bx=x;by=y}}return[bx,by]}
 let revivedThisMatch=false,deathSnapshot=null,reviveTimer=null;
 function startMatch(){audio();save.name=($("pname").value.trim()||"NightPlayer").slice(0,16);persist();
- buildMask();owner.fill(0);trail.fill(0);players=[];parts=[];elapsed=0;killsMatch=0;capturedMatch=0;shrink=1;timeLeft=mode.time;revivedThisMatch=false;deathSnapshot=null;colorById={};
+ buildMask();owner.fill(0);trail.fill(0);markTerrDirty();players=[];parts=[];elapsed=0;killsMatch=0;capturedMatch=0;shrink=1;timeLeft=mode.time;revivedThisMatch=false;deathSnapshot=null;colorById={};
  const fracs=[[.16,.16],[.84,.16],[.16,.84],[.84,.84],[.5,.13],[.13,.5],[.87,.5],[.5,.87],[.3,.5],[.7,.5]];
  const spots=fracs.map(f=>findSpot(f[0],f[1]));
  players.push(spawn(1,false,spots[0][0],spots[0][1],0));
@@ -166,7 +167,7 @@ function feed(t){const d=document.createElement("div");d.className="feeditem";d.
 function burst(x,y,color,n){if(save.fx)n=Math.min(n,8);for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-5,5),vy:rnd(-5,5),life:rnd(.35,.8),color})}
 function eliminate(p,killer,why){if(!p.alive||elapsed<(p.protect||0))return;p.alive=false;
  if(!p.isBot)deathSnapshot={owner:Int16Array.from(owner),x:p.x,y:p.y};burst(p.x,p.y,p.color,34);tone(p.isBot?740:180,.35,"sawtooth",.09,p.isBot?220:60);shake=p.isBot?3:9;
- for(let i=0;i<owner.length;i++){if(owner[i]===p.id)owner[i]=0;if(trail[i]===p.id)trail[i]=0}p.trailCells=[];
+ for(let i=0;i<owner.length;i++){if(owner[i]===p.id)owner[i]=0;if(trail[i]===p.id)trail[i]=0}p.trailCells=[];p.pathPts=[];markTerrDirty();
  if(killer&&!killer.isBot){killsMatch++;save.kills++;feed("⚔ You eliminated "+p.name)}
  else feed("💥 "+p.name+" eliminated"+(why?" • "+why:""));
  if(!p.isBot){setTimeout(()=>{if(!running)return;if(canRevive())showRevive();else endMatch(false)},900)}
@@ -180,8 +181,8 @@ function capture(p){ // flood fill outside enclosed region; barrier = own territ
  for(let x=0;x<G;x++){q.push([x,0],[x,G-1])}for(let y=0;y<G;y++){q.push([0,y],[G-1,y])}
  while(q.length){const[x,y]=q.pop();if(!inG(x,y))continue;const i=idx(x,y);if(seen[i])continue;
   if(owner[i]===p.id||trail[i]===p.id)continue;seen[i]=1;q.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}
- let gained=0;for(let i=0;i<G*G;i++){if(mask[i]&&!seen[i]&&owner[i]!==p.id){owner[i]=p.id;gained++}if(trail[i]===p.id)trail[i]=0}
- p.trailCells=[];p.outside=false;if(gained>0){burst(p.x,p.y,p.color,Math.min(40,8+gained/4));if(!p.isBot){capturedMatch+=gained;tone(660,.16,"triangle",.09,990);feed("🏴 +"+(gained/playableCount*100).toFixed(1)+"% territory")}}
+ let gained=0;for(let i=0;i<G*G;i++){if(mask[i]&&!seen[i]&&owner[i]!==p.id){owner[i]=p.id;gained++}if(trail[i]===p.id)trail[i]=0}markTerrDirty();
+ p.trailCells=[];p.pathPts=[];p.outside=false;if(gained>0){burst(p.x,p.y,p.color,Math.min(40,8+gained/4));if(!p.isBot){capturedMatch+=gained;tone(660,.16,"triangle",.09,990);feed("🏴 +"+(gained/playableCount*100).toFixed(1)+"% territory")}}
  return gained}
 const DIFF={easy:{react:[.7,1.6],attack:.15,retreat:.25,mistake:.35,trailMul:.7},medium:{react:[.4,1.0],attack:.5,retreat:.6,mistake:.15,trailMul:1},hard:{react:[.18,.55],attack:.85,retreat:.92,mistake:.04,trailMul:1.25}};
 function aiThink(p,dt){p.aiT-=dt;const me=players[0],D=DIFF.medium;
@@ -204,7 +205,10 @@ function aiThink(p,dt){p.aiT-=dt;const me=players[0],D=DIFF.medium;
 function stepPlayer(p,dt){if(!p.alive)return;const sp=p.speed*(p.boost?1.55:1),steps=Math.max(1,Math.ceil(sp*dt/.35));
  for(let i=0;i<steps&&p.alive&&running;i++)stepOnce(p,dt/steps)}
 function stepOnce(p,dt){if(!p.alive)return;
- let d=p.targetAngle-p.angle;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;p.angle+=clamp(d,-save.sens*.32*dt,save.sens*.32*dt);
+ let d=p.targetAngle-p.angle;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;
+ const maxTurn=p.isBot?3.3:save.sens*.34,desiredVel=clamp(d*7,-maxTurn,maxTurn);
+ p.angVel=(p.angVel||0)+clamp(desiredVel-(p.angVel||0),-20*dt,20*dt);p.angle+=p.angVel*dt;
+ if(Math.abs(d)<.012&&Math.abs(p.angVel)<.25){p.angle=p.targetAngle;p.angVel=0}
  const sp=p.speed*(p.boost?1.55:1);let nx=p.x+Math.cos(p.angle)*sp*dt,ny=p.y+Math.sin(p.angle)*sp*dt;
  const cellOk=(x,y)=>{const cx=Math.floor(x),cy=Math.floor(y);return inG(cx,cy)&&mask[idx(cx,cy)]};
  if(cellOk(nx,ny)){p.x=nx;p.y=ny}
@@ -217,7 +221,8 @@ function stepOnce(p,dt){if(!p.alive)return;
  const tOwner=trail[i];
  if(tOwner&&tOwner!==p.id){const victim=players.find(q=>q.id===tOwner);if(victim&&!(mode.id==="team"&&victim.team===p.team))eliminate(victim,p,"trail cut");if(!p.alive)return}
  if(own){if(p.outside)capture(p)}
- else{if(!p.outside){p.outside=true;p.trailAge=0}
+ else{if(!p.outside){p.outside=true;p.trailAge=0;p.pathPts=[[p.x,p.y]]}
+   const lp=p.pathPts[p.pathPts.length-1];if(!lp||Math.hypot(p.x-lp[0],p.y-lp[1])>.3)p.pathPts.push([p.x,p.y])
    if(tOwner===p.id&&p.trailAge>1.2&&p.trailCells.indexOf(i)>-1&&p.trailCells.indexOf(i)<p.trailCells.length-24){eliminate(p,null,"crossed own trail");return}
    if(trail[i]!==p.id){trail[i]=p.id;p.trailCells.push(i)}}
  p.trailAge+=dt;
@@ -270,6 +275,56 @@ function drawCharacter(c,x,y,s,skin,angle,t,color){c.save();c.translate(x,y);c.s
  if(skin.acc==="fin"){c.beginPath();c.moveTo(0,-33);c.quadraticCurveTo(5,-48,14,-46);c.quadraticCurveTo(7,-38,4,-31);c.fill()}
  if(skin.acc==="spikes"){for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(i*8-4,-31);c.lineTo(i*8,-45);c.lineTo(i*8+4,-31);c.fill()}}
  c.restore()}
+
+// ---------- Smooth territory contours (cached Path2D, rebuilt only when ownership changes) ----------
+// Trace directed boundary edges of each owner's cells into closed loops (interior on the right),
+// subdivide to <=1 cell segments, then Taubin-smooth the loop points so stair-steps and corners
+// become flowing curves without shrinking the shape. Fill uses even-odd so holes stay holes.
+function buildTerritoryPaths(){terrPaths={};terrDirty=false;
+ const ids=new Set();for(let i=0;i<owner.length;i++)if(owner[i]&&mask[i])ids.add(owner[i]);
+ for(const id of ids){const col=colorById[id];if(!col)continue;
+  const own=(x,y)=>inG(x,y)&&mask[idx(x,y)]&&owner[idx(x,y)]===id;
+  const edges=new Map(); // startVertexKey -> [{to:[x,y],dir,used}]
+  const addEdge=(x1,y1,x2,y2,dir)=>{const k=x1+","+y1;if(!edges.has(k))edges.set(k,[]);edges.get(k).push({to:[x2,y2],dir,used:false})};
+  for(let y=0;y<G;y++)for(let x=0;x<G;x++){if(!own(x,y))continue;
+   if(!own(x,y-1))addEdge(x,y,x+1,y,0);       // top, east
+   if(!own(x+1,y))addEdge(x+1,y,x+1,y+1,1);   // right, south
+   if(!own(x,y+1))addEdge(x+1,y+1,x,y+1,2);   // bottom, west
+   if(!own(x-1,y))addEdge(x,y+1,x,y,3)}       // left, north
+  const path=new Path2D();let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  for(const[startKey,list]of edges){for(const first of list){if(first.used)continue;
+   // walk one closed loop; at pinch vertices prefer right turn so diagonal cells stay separate loops
+   const loop=[];let cur=startKey.split(",").map(Number),edge=first,guard=0;
+   while(edge&&!edge.used&&guard++<200000){edge.used=true;loop.push(cur);cur=edge.to;
+    const nexts=edges.get(cur[0]+","+cur[1])||[];
+    edge=null;for(const turn of[1,0,3,2]){const want=(edgeDir(loop,cur)+turn)%4;
+     const cand=nexts.find(e=>!e.used&&e.dir===want);if(cand){edge=cand;break}}}
+   if(loop.length<3)continue;
+   // subdivide long segments to <=1 cell, drop collinear runs first
+   let pts=[];for(let i=0;i<loop.length;i++){const a=loop[i],b=loop[(i+1)%loop.length];
+    const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(d));
+    for(let k=0;k<n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+   // Taubin smoothing (lambda/mu pair avoids shrinkage), more passes on small loops
+   const passes=pts.length<60?14:11;
+   for(let pass=0;pass<passes;pass++){for(const f of[.5,-.53]){
+    pts=pts.map((pt,i)=>{const a=pts[(i-1+pts.length)%pts.length],b=pts[(i+1)%pts.length];
+     return[pt[0]+f*((a[0]+b[0])/2-pt[0]),pt[1]+f*((a[1]+b[1])/2-pt[1])]})}}
+   // emit as smooth quadratic curve through segment midpoints (world pixel coords)
+   const P=pts.map(pt=>[pt[0]*CELL,pt[1]*CELL]);
+   for(const pt of P){if(pt[0]<minX)minX=pt[0];if(pt[1]<minY)minY=pt[1];if(pt[0]>maxX)maxX=pt[0];if(pt[1]>maxY)maxY=pt[1]}
+   let mx=(P[P.length-1][0]+P[0][0])/2,my=(P[P.length-1][1]+P[0][1])/2;path.moveTo(mx,my);
+   for(let i=0;i<P.length;i++){const nxt=P[(i+1)%P.length];
+    path.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+nxt[0])/2,(P[i][1]+nxt[1])/2)}
+   path.closePath()}}
+  terrPaths[id]={path,col,minX,minY,maxX,maxY}}}
+function edgeDir(loop,cur){const prev=loop[loop.length-1];if(!prev)return 0;
+ const dx=cur[0]-prev[0],dy=cur[1]-prev[1];return dx>0?0:dy>0?1:dx<0?2:3}
+// smooth ribbon through trail cell centres (Catmull-Rom -> bezier), round caps/joins
+function trailPath(pts){const path=new Path2D();if(!pts.length)return path;
+ path.moveTo(pts[0][0],pts[0][1]);if(pts.length===1){path.lineTo(pts[0][0]+.1,pts[0][1]);return path}
+ for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  path.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}
+ return path}
 function draw(){ctx.fillStyle="#070812";ctx.fillRect(0,0,W,H);const me=players[0];if(!me)return;
  const camX=me.x*CELL-W/2+(shake?rnd(-shake,shake):0),camY=me.y*CELL-H/2+(shake?rnd(-shake,shake):0);shake*=.88;
  const x0=clamp(Math.floor(camX/CELL),0,G-1),x1=clamp(Math.ceil((camX+W)/CELL),0,G-1),y0=clamp(Math.floor(camY/CELL),0,G-1),y1=clamp(Math.ceil((camY+H)/CELL),0,G-1);
@@ -277,13 +332,18 @@ function draw(){ctx.fillStyle="#070812";ctx.fillRect(0,0,W,H);const me=players[0
  const polyPath=poly=>{ctx.beginPath();poly.forEach((pt,i)=>{const X=pt[0]/100*G*CELL-camX,Y=pt[1]/100*G*CELL-camY;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath()};
  if(currentMap.poly){polyPath(currentMap.poly);ctx.fillStyle="#10102e";ctx.fill();ctx.save();polyPath(currentMap.poly);ctx.clip()}
  else{ctx.fillStyle="#0d0d26";ctx.fillRect(-camX,-camY,G*CELL,G*CELL)}
- ctx.strokeStyle="#ffffff10";ctx.lineWidth=1;ctx.beginPath();
- for(let x=x0;x<=x1;x+=2){ctx.moveTo(x*CELL-camX,Math.max(0,-camY));ctx.lineTo(x*CELL-camX,Math.min(H,G*CELL-camY))}
- for(let y=y0;y<=y1;y+=2){ctx.moveTo(Math.max(0,-camX),y*CELL-camY);ctx.lineTo(Math.min(W,G*CELL-camX),y*CELL-camY)}ctx.stroke();
- // territory with smoothed/curved edges: overlapping discs instead of square cells
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y),o=owner[i];if(!o||!mask[i])continue;const col=colorById[o];if(!col)continue;
-  ctx.fillStyle=col+"59";ctx.beginPath();ctx.arc(x*CELL+CELL/2-camX,y*CELL+CELL/2-camY,CELL*.74,0,7);ctx.fill();
-  if((x*7+y*13)%29===0){ctx.fillStyle=col+"99";ctx.beginPath();ctx.arc(x*CELL+CELL/2-camX,y*CELL+CELL/2-camY,2.4,0,7);ctx.fill()}}
+ ctx.strokeStyle="#ffffff0a";ctx.lineWidth=1;ctx.beginPath();
+ for(let x=x0-(x0%4);x<=x1;x+=4){ctx.moveTo(x*CELL-camX,Math.max(0,-camY));ctx.lineTo(x*CELL-camX,Math.min(H,G*CELL-camY))}
+ for(let y=y0-(y0%4);y<=y1;y+=4){ctx.moveTo(Math.max(0,-camX),y*CELL-camY);ctx.lineTo(Math.min(W,G*CELL-camX),y*CELL-camY)}ctx.stroke();
+ // territory: cached smooth contour paths (curved borders, no visible cells)
+ if(terrDirty)buildTerritoryPaths();
+ ctx.save();ctx.translate(-camX,-camY);ctx.lineJoin="round";ctx.lineCap="round";
+ for(const id in terrPaths){const t=terrPaths[id];
+  if(t.maxX<camX-20||t.minX>camX+W+20||t.maxY<camY-20||t.minY>camY+H+20)continue; // viewport culling
+  ctx.fillStyle=t.col+"66";ctx.fill(t.path,"evenodd");
+  ctx.strokeStyle=t.col+"3d";ctx.lineWidth=9;ctx.stroke(t.path);
+  ctx.strokeStyle=t.col;ctx.globalAlpha=.92;ctx.lineWidth=3.2;ctx.stroke(t.path);ctx.globalAlpha=1}
+ ctx.restore()
  // state borders + names, city dots (country maps)
  if(currentMap.states){ctx.lineWidth=1.4;ctx.font="700 12px system-ui";ctx.textAlign="center";
   for(const st of currentMap.states){if(!st.poly)continue;polyPath(st.poly);ctx.strokeStyle="#ffffff38";ctx.stroke();
@@ -293,10 +353,14 @@ function draw(){ctx.fillStyle="#070812";ctx.fillRect(0,0,W,H);const me=players[0
   for(const c of currentMap.cities){const X=c.at[0]/100*G*CELL-camX,Y=c.at[1]/100*G*CELL-camY;if(X<-60||Y<-20||X>W+60||Y>H+20)continue;
    ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(X,Y,3.4,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(c.name,X,Y-8)}}
  // trails as smooth glowing ribbons
- for(const p of players){if(!p.alive||!p.trailCells.length)continue;ctx.strokeStyle=p.color;ctx.lineWidth=CELL*.62;ctx.lineJoin="round";ctx.lineCap="round";
-  ctx.shadowColor=p.color;ctx.shadowBlur=save.fx?0:12;ctx.beginPath();
-  p.trailCells.forEach((ci,i)=>{const X=(ci%G)*CELL+CELL/2-camX,Y=Math.floor(ci/G)*CELL+CELL/2-camY;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});
-  ctx.lineTo(p.x*CELL-camX,p.y*CELL-camY);ctx.stroke();ctx.shadowBlur=0}
+ for(const p of players){if(!p.alive||!p.trailCells.length)continue;
+  const pts=(p.pathPts&&p.pathPts.length>1?p.pathPts.map(pt=>[pt[0]*CELL-camX,pt[1]*CELL-camY])
+   :p.trailCells.map(ci=>[(ci%G)*CELL+CELL/2-camX,Math.floor(ci/G)*CELL+CELL/2-camY]));
+  pts.push([p.x*CELL-camX,p.y*CELL-camY]);
+  const tp=trailPath(pts);ctx.lineJoin="round";ctx.lineCap="round";
+  ctx.strokeStyle=p.color;ctx.globalAlpha=.34;ctx.lineWidth=CELL*.96;ctx.stroke(tp);ctx.globalAlpha=1;
+  ctx.shadowColor=p.color;ctx.shadowBlur=save.fx?0:12;ctx.lineWidth=CELL*.72;ctx.stroke(tp);ctx.shadowBlur=0;
+  ctx.strokeStyle="#ffffff";ctx.globalAlpha=.55;ctx.lineWidth=CELL*.24;ctx.stroke(tp);ctx.globalAlpha=1}
  if(currentMap.poly)ctx.restore();
  ctx.strokeStyle="#e50914";ctx.lineWidth=4;if(currentMap.poly){ctx.beginPath();currentMap.poly.forEach((pt,i)=>{const X=pt[0]/100*G*CELL-camX,Y=pt[1]/100*G*CELL-camY;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath();ctx.stroke()}else ctx.strokeRect(-camX,-camY,G*CELL,G*CELL);
  if(mode.id==="br"){ctx.strokeStyle="#f43f5e";ctx.lineWidth=5;ctx.beginPath();ctx.arc(G/2*CELL-camX,G/2*CELL-camY,G/2*CELL*shrink,0,7);ctx.stroke()}
@@ -366,7 +430,7 @@ function showRevive(){paused=true;$("revive").classList.remove("hidden");
  clearInterval(reviveTimer);reviveTimer=setInterval(()=>{n--;$("reviveCount").textContent=Math.max(0,n);
   if(n<=0){clearInterval(reviveTimer);$("revive").classList.add("hidden");paused=false;endMatch(false)}},1000)}
 function doRevive(){const me=players[0];revivedThisMatch=true;
- if(deathSnapshot){for(let i=0;i<owner.length;i++)if(deathSnapshot.owner[i]===1&&mask[i])owner[i]=1;me.x=deathSnapshot.x;me.y=deathSnapshot.y}
+ if(deathSnapshot){for(let i=0;i<owner.length;i++)if(deathSnapshot.owner[i]===1&&mask[i])owner[i]=1;markTerrDirty();me.x=deathSnapshot.x;me.y=deathSnapshot.y}
  for(let i=0;i<trail.length;i++)if(trail[i]===1)trail[i]=0;
  me.trailCells=[];me.outside=false;me.alive=true;me.protect=elapsed+((ADS.frequency&&ADS.frequency.reviveProtectionSeconds)||3);
  paused=false;lastT=performance.now();feed("❤️ Revived! 3s protection");tone(784,.3,"triangle",.1,1175)}
@@ -457,6 +521,6 @@ window.__dominion={get G(){return G},get owner(){return owner},get trail(){retur
  setMap(m){currentMap=m},adLoaded,shouldShowInterstitial,canRevive,MAPDATA,
  setSave(k,v){save[k]=v},getSave(){return save},stepPlayer,spawn,startMatch,eliminate,setMode(m){mode=MODES.find(x=>x.id===m)}};
 // attract background
-buildMask();players=[spawn(1,false,60,60,0)];owner.fill(0);for(let y=52;y<69;y++)for(let x=52;x<69;x++)if(mask[idx(x,y)])owner[idx(x,y)]=1;draw();
+buildMask();players=[spawn(1,false,60,60,0)];owner.fill(0);for(let y=52;y<69;y++)for(let x=52;x<69;x++)if(mask[idx(x,y)])owner[idx(x,y)]=1;markTerrDirty();draw();
 </script>
 </body></html>
