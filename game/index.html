@@ -15,8 +15,10 @@ h1{margin:0;font-size:clamp(34px,8vw,58px);letter-spacing:.04em;line-height:.95;
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 button{border:0;border-radius:14px;padding:13px 18px;font-weight:800;font-size:16px;cursor:pointer;color:#fff;background:#26264d;border:1px solid #ffffff2e}
 button:active{transform:scale(.97)} .play{background:linear-gradient(90deg,#e50914,#f43f5e,#a855f7);font-size:22px;padding:16px 44px;border-radius:18px;box-shadow:0 10px 34px #e5091466}
-.mode{flex:1 1 140px;text-align:left}.mode b{display:block;font-size:17px}.mode span{font-size:12px;color:#c7d2fe;font-weight:600}
-.mode.sel{outline:3px solid #38bdf8;background:#123}
+.mode{flex:1 1 140px;text-align:left}.mode b{display:flex;align-items:center;gap:9px;font-size:17px}.mode .mode-desc{display:block;margin-top:5px;font-size:12px;color:#c7d2fe;font-weight:600}
+.mode-icon{flex:0 0 auto;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--mc,#7dd3fc);background:linear-gradient(145deg,#ffffff22,#ffffff08);border:1px solid var(--mc,#7dd3fc);box-shadow:0 0 14px -2px var(--mc,#7dd3fc),inset 0 0 10px #ffffff22}
+.mode-icon svg{width:20px;height:20px;display:block;filter:drop-shadow(0 0 4px var(--mc,#7dd3fc))}
+.mode.sel{outline:3px solid #38bdf8;background:#123}.mode.sel .mode-icon{background:linear-gradient(145deg,#ffffff38,#ffffff12)}
 .stat{background:#ffffff14;border-radius:12px;padding:8px 12px;font-weight:800}
 input[type=text]{background:#0b0b24;color:#fff;border:1px solid #ffffff3a;border-radius:12px;padding:12px;font-size:16px;width:min(260px,100%)}
 .hidden{display:none!important}
@@ -118,6 +120,15 @@ const MODES=[
 {id:"endless",name:"Endless",desc:"No timer • chase records",time:0,bots:7},
 {id:"team",name:"Team Battle",desc:"4 vs 4 territory war",time:150,bots:7},
 {id:"challenge",name:"Challenge",desc:"Reach 15% in 90 sec",time:90,bots:6}];
+const svgIcon=(color,body)=>"<span class='mode-icon' style='--mc:"+color+"' aria-hidden='true'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"+body+"</svg></span>";
+const MODE_ICONS={
+classic:svgIcon("#fbbf24","<path d='M4 18h16'/><path d='M5 18 3.5 8.5 9 12l3-7 3 7 5.5-3.5L19 18z' fill='currentColor' fill-opacity='.28'/><circle cx='3.5' cy='7' r='1.4' fill='currentColor' stroke='none'/><circle cx='12' cy='3.8' r='1.4' fill='currentColor' stroke='none'/><circle cx='20.5' cy='7' r='1.4' fill='currentColor' stroke='none'/>"),
+time:svgIcon("#38bdf8","<circle cx='12' cy='13' r='8'/><path d='M12 9v4l3 2'/><path d='M9 2.5h6'/><path d='M12 2.5V5'/>"),
+survival:svgIcon("#c084fc","<path d='M12 3l7 2.5V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.5z' fill='currentColor' fill-opacity='.16'/><circle cx='9.3' cy='11' r='1.3' fill='currentColor' stroke='none'/><circle cx='14.7' cy='11' r='1.3' fill='currentColor' stroke='none'/><path d='M9.5 16h5'/><path d='M10.5 16v-1.6M13.5 16v-1.6'/>"),
+br:svgIcon("#fb2c55","<circle cx='12' cy='12' r='9' stroke-dasharray='3.5 3'/><circle cx='12' cy='12' r='4.2' fill='currentColor' fill-opacity='.25'/><path d='M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3'/>"),
+endless:svgIcon("#34d399","<path d='M18.6 7.2c2.4 0 3.9 2.1 3.9 4.8s-1.5 4.8-3.9 4.8c-4.8 0-8.4-9.6-13.2-9.6C3 7.2 1.5 9.3 1.5 12s1.5 4.8 3.9 4.8c4.8 0 8.4-9.6 13.2-9.6z'/>"),
+team:svgIcon("#60a5fa","<path d='M5 21V4'/><path d='M5 4h8l-2.5 3L13 10H5z' fill='#f43f5e' stroke='#f43f5e'/><path d='M19 21V9'/><path d='M19 9h-7l2.2 2.7L12 14.5h7z' fill='#38bdf8' stroke='#38bdf8'/>"),
+challenge:svgIcon("#fb923c","<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5.2'/><path d='m12 8.6 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L8.7 11l2.3-.3z' fill='currentColor' stroke='none'/>")};
 let save; try{save=JSON.parse(localStorage.getItem("dominionArena")||"null")}catch(e){}
 save=Object.assign({name:"NightPlayer",coins:250,gems:5,xp:0,level:1,matches:0,wins:0,kills:0,best:0,skin:"nova",owned:["nova"],music:true,sfx:true,sens:11,fx:false,day:"",claimed:{},diff:"medium",mapLabel:"Classic Arena",mapPoly:null,mapStates:null,mapCities:null,adConsent:null,childSafe:true,removeAds:false},save||{});
 function persist(){try{localStorage.setItem("dominionArena",JSON.stringify(save))}catch(e){}}
@@ -401,7 +412,7 @@ $("useMapBtn").onclick=()=>{currentMap=selectedMap();save.mapLabel=currentMap.la
 $("classicMapBtn").onclick=()=>{selCountry=selState=selCity=null;renderMaps()};
 // ---------- Menu / shop / missions ----------
 function renderMenu(){$("pname").value=save.name;$("profile").innerHTML="<span class='stat'>⭐ Level "+save.level+"</span><span class='stat'>🪙 "+save.coins+"</span><span class='stat'>💎 "+save.gems+"</span><span class='stat'>🏆 "+save.wins+" wins</span><span class='stat'>Best "+save.best+"%</span>";
- $("modes").innerHTML=MODES.map(m=>"<button class='mode"+(m===mode?" sel":"")+"' data-mode='"+m.id+"'><b>"+m.name+"</b><span>"+m.desc+"</span></button>").join("");
+ $("modes").innerHTML=MODES.map(m=>"<button class='mode"+(m===mode?" sel":"")+"' data-mode='"+m.id+"' aria-label='"+m.name+" mode'><b>"+(MODE_ICONS[m.id]||"")+m.name+"</b><span class='mode-desc'>"+m.desc+"</span></button>").join("");
  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=MODES.find(m=>m.id===b.dataset.mode);tone(600,.07);renderMenu()});
  $("coinsLine").textContent="🪙 "+save.coins+" coins • 💎 "+save.gems+" gems";
  $("skins").innerHTML=SKINS.map(s=>{const own=save.owned.includes(s.id);return "<button class='skin' data-skin='"+s.id+"'><canvas width='120' height='120' data-prev='"+s.id+"'></canvas><b>"+s.name+"</b><small>"+(save.skin===s.id?"EQUIPPED":own?"Tap to equip":"🪙 "+s.cost)+"</small></button>"}).join("");
