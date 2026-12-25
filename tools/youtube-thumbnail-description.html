@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free YouTube Thumbnail Downloader &amp; Description Copy Tool | DailyReels Tools</title>
+<meta name="description" content="Paste a YouTube or Shorts link to download the thumbnail in HD and copy the video title and description in one tap. Free, no signup.">
+<link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/youtube-thumbnail-description.html">
+<meta property="og:title" content="Free YouTube Thumbnail Downloader &amp; Description Copy Tool | DailyReels Tools">
+<meta property="og:description" content="Paste a YouTube or Shorts link to download the thumbnail in HD and copy the video title and description in one tap. Free, no signup.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/youtube-thumbnail-description.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"YouTube Thumbnail Downloader & Description Copy","url":"https://dailyreelsstudio.github.io/dailyreels-tools/tools/youtube-thumbnail-description.html","applicationCategory":"MultimediaApplication","operatingSystem":"All","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Download a YouTube thumbnail in HD and copy the video title and description from any YouTube or Shorts link."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use a downloaded thumbnail on my own video?","acceptedAnswer":{"@type":"Answer","text":"Only if you own it or have permission. Use other creators' thumbnails for research and inspiration, not as your own upload."}},{"@type":"Question","name":"Why is there no HD thumbnail for some videos?","acceptedAnswer":{"@type":"Answer","text":"Some videos, especially older ones and Shorts, do not have a 1280x720 thumbnail. The tool then shows the best available size."}},{"@type":"Question","name":"Does this tool download the video?","acceptedAnswer":{"@type":"Answer","text":"No. It only shows the public thumbnail image and the public title and description text."}}]}]}</script>
+</head>
+<body><header class="site"><div class="wrap">
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<nav class="main" aria-label="Main">
+<a href="../index.html">All Tools</a>
+<a href="../tools/caption-safe-zone-converter.html">Captions</a>
+<a href="../tools/copyright-risk-checker.html">Copyright</a>
+<a href="../tools/hashtag-generator.html">Hashtags</a>
+<a href="../about.html">About</a>
+</nav></div></header><main><div class="wrap">
+<h1 class="page">YouTube Thumbnail &amp; Description Copy</h1>
+<p class="lede">Paste any YouTube or Shorts link — download the thumbnail in HD and copy the title and description in one tap. Great for research before you make your own version.</p>
+<div class="tool-layout">
+<div><div class="tool">
+<label for="ytUrl">YouTube video link</label>
+<input type="text" id="ytUrl" placeholder="https://www.youtube.com/watch?v=... or /shorts/...">
+<button class="btn" id="ytBtn" type="button">Get thumbnail &amp; description</button>
+<div id="ytResult"></div>
+</div></div>
+<aside class="side reveal"><h2>Use it right</h2>
+<ul>
+<li>Study top thumbnails: 3 words max, one face, high contrast.</li>
+<li>Copy a description structure, then write your own words.</li>
+<li>Only upload thumbnails you own or have permission for.</li>
+<li>Shorts often have no 1280×720 thumbnail — best size is shown.</li>
+</ul></aside>
+</div>
+<!-- AdSense ad unit goes here after approval -->
+<div class="ad-slot" aria-hidden="true">Advertisement</div>
+<section class="content"><h2>How it works</h2>
+<p>The tool reads the video ID from your link and loads the public thumbnail images YouTube serves for that video, from full HD (1280×720) down to small sizes. The title and description are fetched from public video data and shown with one-tap copy buttons. No video is downloaded.</p>
+<h2 style="margin-top:38px">Frequently asked questions</h2><details><summary>Can I use a downloaded thumbnail on my own video?</summary><p>Only if you own it or have permission. Use other creators' thumbnails for research and inspiration, not as your own upload.</p></details><details><summary>Why is there no HD thumbnail for some videos?</summary><p>Some videos, especially older ones and Shorts, do not have a 1280×720 thumbnail. The tool then shows the best available size.</p></details><details><summary>Does this tool download the video?</summary><p>No. It only shows the public thumbnail image and the public title and description text.</p></details>
+<h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="youtube-title-checker.html">YouTube Title Checker →</a><a href="hashtag-generator.html">Hashtag Generator →</a><a href="copyright-risk-checker.html">Copyright Risk Checker →</a><a href="caption-safe-zone-converter.html">Caption Safe-Zone Converter →</a></div>
+</section>
+</div></main><footer class="site"><div class="wrap">
+<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
+</div></footer>
+<script src="../assets/tools.js"></script>
+<script src="../assets/site.js"></script><script>
+function ytId(u){
+  u=(u||'').trim();
+  var m=u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if(m)return m[1];
+  if(/^[A-Za-z0-9_-]{11}$/.test(u))return u;
+  return null;
+}
+function copyText(id,btn){
+  var el=document.getElementById(id); if(!el)return;
+  var t=el.value||el.textContent;
+  function done(){btn.textContent='Copied ✓';setTimeout(function(){btn.textContent=btn.getAttribute('data-label');},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(function(){el.select&&el.select();document.execCommand('copy');done();});}
+  else{el.select&&el.select();document.execCommand('copy');done();}
+}
+function dlThumb(url,name,btn){
+  fetch(url).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  }).catch(function(){window.open(url,'_blank');});
+}
+function fetchJson(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
+function getDescription(id){
+  var sources=[
+    function(){return fetchJson('https://yt.lemnoslife.com/noKey/videos?part=snippet&id='+id).then(function(d){
+      var s=d&&d.items&&d.items[0]&&d.items[0].snippet; if(!s)throw 0;
+      return {title:s.title||'',description:s.description||'',author:s.channelTitle||''};});},
+    function(){return fetchJson('https://pipedapi.kavin.rocks/streams/'+id).then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};});},
+    function(){return fetchJson('https://yewtu.be/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.author||''};});},
+    function(){return fetchJson('https://invidious.nerdvpn.de/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.author||''};});}
+  ];
+  var i=0;
+  function next(){ if(i>=sources.length)return Promise.reject(0); return sources[i++]().catch(next); }
+  return next();
+}
+function runYt(){
+  var id=ytId(document.getElementById('ytUrl').value);
+  var box=document.getElementById('ytResult');
+  if(!id){box.innerHTML='<p>That link does not look like a YouTube video link. Paste a watch, Shorts or youtu.be link.</p>';return;}
+  var sizes=[['maxresdefault','HD 1280×720'],['sddefault','SD 640×480'],['hqdefault','HQ 480×360'],['mqdefault','MQ 320×180']];
+  var thumbs=sizes.map(function(s){
+    var url='https://i.ytimg.com/vi/'+id+'/'+s[0]+'.jpg';
+    return '<div style="margin:14px 0"><img src="'+url+'" alt="YouTube thumbnail '+s[1]+'" style="width:100%;border-radius:12px" loading="lazy" onerror="this.parentNode.style.display=\'none\'">'
+      +'<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><b>'+s[1]+'</b>'
+      +'<button class="btn secondary" type="button" onclick="dlThumb(\''+url+'\',\'thumbnail-'+id+'-'+s[0]+'.jpg\',this)">Download</button></div></div>';
+  }).join('');
+  box.innerHTML='<label>Thumbnails</label>'+thumbs
+    +'<label for="ytTitle">Title</label><textarea id="ytTitle" rows="2" readonly>Loading…</textarea>'
+    +'<button class="btn secondary" type="button" data-label="Copy title" onclick="copyText(\'ytTitle\',this)">Copy title</button>'
+    +'<label for="ytDesc" style="margin-top:16px">Description</label><textarea id="ytDesc" rows="8" readonly>Loading…</textarea>'
+    +'<button class="btn secondary" type="button" data-label="Copy description" onclick="copyText(\'ytDesc\',this)">Copy description</button>'
+    +'<p id="ytMeta"></p>';
+  getDescription(id).then(function(d){
+    document.getElementById('ytTitle').value=d.title;
+    document.getElementById('ytDesc').value=d.description||'(No description on this video)';
+    if(d.author)document.getElementById('ytMeta').textContent='Channel: '+d.author;
+  }).catch(function(){
+    return fetchJson('https://noembed.com/embed?url=https://www.youtube.com/watch?v='+id).then(function(d){
+      document.getElementById('ytTitle').value=d.title||'';
+      document.getElementById('ytDesc').value='Description could not be loaded right now. Try again in a minute.';
+      if(d.author_name)document.getElementById('ytMeta').textContent='Channel: '+d.author_name;
+    }).catch(function(){
+      document.getElementById('ytTitle').value='Could not load. Check the link and try again.';
+      document.getElementById('ytDesc').value='';
+    });
+  });
+}
+document.getElementById('ytBtn').addEventListener('click',runYt);
+document.getElementById('ytUrl').addEventListener('keydown',function(e){if(e.key==='Enter')runYt();});
+</script>
+</body>
+</html>
