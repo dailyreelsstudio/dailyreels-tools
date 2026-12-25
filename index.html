@@ -99,7 +99,7 @@
     var hits=cards.filter(function(c){
       var t=(c.querySelector('h3')||{}).textContent||'';
       var tl=t.toLowerCase();
-      return tl.indexOf(q)===0||tl.split(/[^a-z0-9]+/).some(function(w){return w.indexOf(q)===0;});
+      return tl.indexOf(q)===0;
     });
     if(!hits.length){box.hidden=true;box.innerHTML='';return;}
     box.innerHTML=hits.map(function(c){
