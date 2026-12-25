@@ -98,7 +98,8 @@
     if(!q){box.hidden=true;box.innerHTML='';return;}
     var hits=cards.filter(function(c){
       var t=(c.querySelector('h3')||{}).textContent||'';
-      return t.toLowerCase().indexOf(q)>-1||c.textContent.toLowerCase().indexOf(q)>-1;
+      var tl=t.toLowerCase();
+      return tl.indexOf(q)===0||tl.split(/[^a-z0-9]+/).some(function(w){return w.indexOf(q)===0;});
     });
     if(!hits.length){box.hidden=true;box.innerHTML='';return;}
     box.innerHTML=hits.map(function(c){
