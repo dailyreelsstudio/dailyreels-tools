@@ -115,6 +115,20 @@ function getDescription(id){
     fetchJson('https://inv.nadeko.net/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
       if(!d||!d.title)throw 0;
       return {title:d.title||'',description:d.description||'',author:d.author||''};})
+    fetchJson('https://pipedapi.adminforge.de/streams/'+id).then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
+    fetchJson('https://api.piped.yt/streams/'+id).then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
+    fetchJson('https://invidious.privacyredirect.com/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.author||''};}),
+    fetchJson('https://yt.artemislena.eu/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.author||''};}),
+    fetchT('https://api.allorigins.win/get?url='+encodeURIComponent(watch),8000)
+      .then(function(r){return r.json();}).then(function(d){return parseWatchPage(d.contents||'');}),
   ];
   /* Race all sources in parallel; first real description wins (max ~8s). */
   return new Promise(function(resolve,reject){
