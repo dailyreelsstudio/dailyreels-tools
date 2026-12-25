@@ -129,6 +129,17 @@ function getDescription(id){
       return {title:d.title||'',description:d.description||'',author:d.author||''};}),
     fetchT('https://api.allorigins.win/get?url='+encodeURIComponent(watch),8000)
       .then(function(r){return r.json();}).then(function(d){return parseWatchPage(d.contents||'');}),
+    fetchJson('https://pipedapi.leptons.xyz/streams/'+id).then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
+    fetchJson('https://pipedapi.r4fo.com/streams/'+id).then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
+    fetchJson('https://api.piped.private.coffee/streams/'+id).then(function(d){
+      if(!d||!d.title)throw 0;
+      return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
+    fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent('https://www.youtube.com/embed/'+id),8000)
+      .then(function(r){return r.text();}).then(parseWatchPage),
   ];
   /* Race all sources in parallel; first real description wins (max ~8s). */
   return new Promise(function(resolve,reject){
