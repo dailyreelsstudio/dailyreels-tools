@@ -140,6 +140,10 @@ function getDescription(id){
       return {title:d.title||'',description:d.description||'',author:d.uploader||''};}),
     fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent('https://www.youtube.com/embed/'+id),8000)
       .then(function(r){return r.text();}).then(parseWatchPage),
+    fetchT('https://proxy.corsfix.com/?'+watch,10000)
+      .then(function(r){return r.text();}).then(parseWatchPage),
+    fetchT('https://proxy.corsfix.com/?https://www.youtube.com/embed/'+id,10000)
+      .then(function(r){return r.text();}).then(parseWatchPage),
   ];
   /* Race all sources in parallel; first real description wins (max ~8s). */
   return new Promise(function(resolve,reject){
