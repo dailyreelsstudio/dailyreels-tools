@@ -1,7 +1,7 @@
 # Nightmare Tools
 
 Free browser-based tools for reel / Shorts creators, by **Nightmare Studio** (Night).
-Live (once deployed): https://dailyreelsstudio.github.io/dailyreels-tools/
+Live (once deployed): https://nightmarestudio.pages.dev/
 
 All tools run 100% in the visitor's browser — no server, no uploads, no signup.
 Static HTML/CSS/JS, no build step. Just open `index.html` or serve the folder.
