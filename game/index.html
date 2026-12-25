@@ -188,7 +188,7 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 <div id="adOverlay" class="hidden"><div class="adbox"><div style="font-size:13px;letter-spacing:.2em;color:#fbbf24;font-weight:900" id="adKind">TEST AD</div>
 <h2 id="adTitle">Nightmare Studio</h2><p id="adText">This is a test ad. Real ads appear here after an ad account is approved and IDs are added in ads-config.js.</p>
 <div class="adbar"><i id="adProg"></i></div><div class="row"><button id="adClose" class="hidden">Close ✕</button><button id="adSkip">Skip ad</button></div></div></div>
-<div class="panel hidden" id="result"><div class="card" style="text-align:center"><canvas id="resChar" width="180" height="180" style="width:150px;height:150px;display:block;margin:0 auto"></canvas><h1 id="resTitle" style="font-size:42px">VICTORY</h1><p class="sub" id="resText"></p><div class="row" id="resStats"></div><div class="row" style="margin-top:18px"><button class="play" id="againBtn">PLAY AGAIN</button><button data-close>Menu</button></div></div></div>
+<div class="panel hidden" id="result"><div class="card" style="text-align:center"><canvas id="resChar" width="180" height="180" style="width:150px;height:150px;display:block;margin:0 auto"></canvas><h1 id="resTitle" style="font-size:42px">VICTORY</h1><p class="sub" id="resText"></p><div class="row" id="resStats"></div><div class="room-list" id="resPlayers" style="text-align:left"></div><div class="row" style="margin-top:18px"><button class="play" id="againBtn">PLAY AGAIN</button><button data-close>Menu</button></div></div></div>
 <div class="panel hidden" id="pause"><div class="card" style="text-align:center"><h1 style="font-size:40px">PAUSED</h1><div class="row" style="margin-top:18px"><button class="play" id="resumeBtn">RESUME</button><button id="quitBtn">Quit match</button></div></div></div>
 <script src="maps.js"></script>
 <script src="ads-config.js"></script>
@@ -472,6 +472,16 @@ function ranked(){return players.map(p=>({p,cells:p.alive?territory(p.id):0})).s
 // level-ups +1 and every-5-wins milestones +2, so gems stay rare).
 function matchRewards(pct,kills,won){return{coins:20+pct*4+kills*15+(won?75:0),xp:20+pct*3+kills*15+(won?60:0)}}
 const MISSION_REWARDS={play3:65,win1:100,kill5:100,land10:130}; // daily missions, ~35% lower
+let lastResultPct=0;
+function renderResultCompare(){const el=$("resPlayers");if(!el)return;
+ if(!room||!room.connected||!Object.keys(room.remote).length){el.innerHTML="";return}
+ const me=players[0];
+ const rows=[{name:room.name+" (you)",pct:lastResultPct,kills:killsMatch,alive:me?me.alive:false,skin:me?me.skin.name:""}]
+  .concat(Object.values(room.remote).map(r=>({name:r.name,pct:+r.pct||0,kills:r.kills||0,alive:!!r.alive,
+   skin:(ALL_SKINS.find(x=>x.id===r.skin)||{}).name||""})))
+  .sort((a,b)=>b.pct-a.pct);
+ el.innerHTML="<div class='room-player'><b>🌐 "+(room.kind==="public"?"Multiplayer results":"Friends results")+"</b><b>land • ⚔</b></div>"
+  +rows.map((r,i)=>"<div class='room-player'><span>"+(i+1)+". "+escHtml(r.name)+(r.skin?" • "+escHtml(r.skin):"")+(r.alive?"":" 💀")+"</span><b>"+r.pct.toFixed(1)+"% • ⚔"+r.kills+"</b></div>").join("")}
 function endMatch(won,reason){if(!running)return;running=false;music(false);const me=players[0],cells=territory(1),pct=cells/playableCount*100,r=ranked(),rank=r.findIndex(x=>x.p===me)+1;
  if(mode.id==="challenge")won=pct>=15; if(mode.id==="team"){let a=0,b=0;players.forEach(p=>{if(p.team)a+=territory(p.id);else b+=territory(p.id)});won=b>a}
  if(mode.id==="classic"||mode.id==="time")won=rank===1;
@@ -483,7 +493,11 @@ function endMatch(won,reason){if(!running)return;running=false;music(false);cons
  while(save.xp>=save.level*200){save.xp-=save.level*200;save.level++;gemsEarned+=1;feed("⭐ Level up! +1 💎")}
  save.gems+=gemsEarned;
  persist();$("hud").classList.add("hidden");
- const showResult=()=>{$("result").classList.remove("hidden");
+ lastResultPct=pct;
+ if(room&&room.connected&&me)roomSend({type:"state",state:{name:room.name,x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,angle:me.angle,
+  skin:me.skin.id,outfit:save.outfit||null,color:me.color,team:me.team||0,
+  pct:Math.round(pct*10)/10,alive:me.alive,kills:killsMatch,final:true}});
+ const showResult=()=>{$("result").classList.remove("hidden");renderResultCompare();
  $("resTitle").textContent=won?"🏆 VICTORY":"MATCH OVER";$("resText").textContent=(reason||"")+" Rank #"+rank+" • "+pct.toFixed(1)+"% territory • "+killsMatch+" eliminations";
  $("resStats").innerHTML="<span class='stat'>+"+coins+" 🪙</span>"+(gemsEarned?"<span class='stat'>+"+gemsEarned+" 💎</span>":"")+"<span class='stat'>+"+xp+" XP</span><span class='stat'>Level "+save.level+"</span><br><small>Coins: match 20 + territory "+Math.round(pct*4)+" + eliminations "+(killsMatch*15)+(won?" + win 75":"")+" • Gems: level-up & every 5 wins</small>"+(rewardSkin.premium?"<span class='stat'>"+rewardSkin.name+": "+rewardSkin.boost.label+"</span>":"");
  tone(won?784:220,.5,"triangle",.1,won?1175:110);renderMenu();startResultAnim(won)};
@@ -797,6 +811,15 @@ function draw(){ctx.fillStyle="#dbeafe";ctx.fillRect(0,0,W,H);const me=players[0
    :{state:p.boost?"boost":"run",outfit:p.clothes,lean:clamp((p.angVel||0)*.06,-.35,.35)}); // turning lean from angular velocity
   ctx.font="800 13px system-ui";ctx.textAlign="center";ctx.fillStyle="#0f172a";ctx.shadowColor="#ffffff";ctx.shadowBlur=5;
   ctx.fillText(p.name,sx,sy-52);ctx.shadowBlur=0}
+ // Real connected players: drawn at their live synced position with their own skin/name.
+ if(room&&room.connected)for(const id in room.remote){const r=room.remote[id];if(!r.alive)continue;
+  const sx=r.x*CELL-camX,sy=r.y*CELL-camY;if(sx<-80||sy<-90||sx>W+80||sy>H+80)continue;
+  const rskin=ALL_SKINS.find(x=>x.id===r.skin)||SKINS[0];
+  const routfit=CLOTHES.find(x=>x.id===r.outfit)||null;
+  ctx.strokeStyle="#22d3ee";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(sx,sy+30,26,9,0,0,7);ctx.stroke();
+  drawCharacter(ctx,sx,sy,.92,rskin,r.angle||0,elapsed,r.color||rskin.body,{state:"run",outfit:routfit});
+  ctx.font="900 13px system-ui";ctx.textAlign="center";ctx.fillStyle="#0369a1";ctx.shadowColor="#ffffff";ctx.shadowBlur=5;
+  ctx.fillText("🌐 "+r.name+" • "+(+r.pct).toFixed(1)+"%",sx,sy-56);ctx.shadowBlur=0}
  for(const d of deathFx){const k=(elapsed-d.start)/1;if(k<0||k>1)continue; // elimination dissolve
   drawCharacter(ctx,d.x*CELL-camX,d.y*CELL-camY,.92,d.skin,d.angle,elapsed+d.phase,d.color,{state:"death",phase:k,outfit:d.clothes})}
  // minimap
@@ -949,7 +972,7 @@ function openRoom(code,settings,isHost,kind){
  save.name=name;persist();
  room={code,host:!!isHost,kind:kind||"custom",myId:"p"+Math.random().toString(36).slice(2,9),name,
   seed:(settings&&settings.seed)||Math.floor(Math.random()*1e9)+1,
-  players:[{id:"me",name,host:!!isHost}],remote:{},connected:false,started:false,queueEndsAt:0,queueTimer:null};
+  players:[{id:"me",name,host:!!isHost}],remote:{},remoteInfo:{},connected:false,started:false,queueEndsAt:0,queueTimer:null};
  room.myId=room.players[0].id="me-"+room.myId;
  if(settings)applyRoomSettings(settings);
  if(room.kind==="public"){renderQueue()}else{$("roomLobby").classList.remove("hidden");renderRoom()}
@@ -957,14 +980,16 @@ function openRoom(code,settings,isHost,kind){
 function connectRoom(){if(!room)return;
  if(!ROOM_SERVER){room.connected=false;renderRoom();renderQueue();return}
  try{roomWs=new WebSocket(ROOM_SERVER.replace(/\/$/,"")+"/room/"+room.code+"?name="+encodeURIComponent(room.name)+"&host="+(room.host?1:0));
-  roomWs.onopen=()=>{room.connected=true;if(room.kind!=="public")roomSend({type:"settings",settings:roomSettings()});renderRoom();renderQueue()};
+  roomWs.onopen=()=>{room.connected=true;roomSend({type:"hello",info:{name:room.name,skin:equippedSkin().id,outfit:save.outfit||null}});if(room.kind!=="public")roomSend({type:"settings",settings:roomSettings()});renderRoom();renderQueue()};
   roomWs.onclose=()=>{room.connected=false;renderRoom();renderQueue()};
   roomWs.onerror=()=>{room.connected=false;renderRoom();renderQueue()};
   roomWs.onmessage=ev=>{let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
    if(msg.type==="lobby"){room.players=msg.players||room.players;const me=room.players.find(x=>x.name===room.name);if(me)room.myId=me.id;renderRoom();renderQueue()}
    else if(msg.type==="settings"&&!room.host&&room.kind!=="public")applyRoomSettings(msg.settings);
    else if(msg.type==="start"&&!room.host&&room.kind!=="public"){applyRoomSettings(msg.settings);startRoomMatch()}
-   else if(msg.type==="state"&&msg.from!==room.myId){room.remote[msg.from]=msg.state;updateFriendBoard()}};
+   else if(msg.type==="hello"&&msg.from!==room.myId){room.remoteInfo[msg.from]=msg.info;renderQueue();renderRoom()}
+   else if(msg.type==="state"&&msg.from!==room.myId){room.remote[msg.from]=msg.state;updateFriendBoard();
+    if(!$("result").classList.contains("hidden"))renderResultCompare()}};
  }catch(e){room.connected=false;renderRoom();renderQueue()}}
 function roomSend(obj){if(roomWs&&roomWs.readyState===1)roomWs.send(JSON.stringify(obj))}
 function renderRoom(){if(!room)return;$("roomCodeText").textContent=room.code;
@@ -991,7 +1016,9 @@ function renderQueue(){if(!room||room.kind!=="public")return;
  $("queueStatus").textContent=room.connected
   ?"🟢 Live queue connected — "+room.players.length+" player"+(room.players.length===1?"":"s")+" here. Starting together in "+left+"s."
   :"🟡 Queue server not connected — no live players are shown. Match starts in "+left+"s with rivals filling empty slots.";
- $("queuePlayers").innerHTML=room.players.map(x=>"<div class='room-player'><span>👤 "+escHtml(x.name)+(x.id===room.myId?" (you)":"")+"</span><span>Ready</span></div>").join("")
+ $("queuePlayers").innerHTML=room.players.map(x=>{const info=x.id===room.myId?{skin:equippedSkin().id}:room.remoteInfo[x.id];
+   const sk=info&&ALL_SKINS.find(v=>v.id===info.skin);
+   return "<div class='room-player'><span>👤 "+escHtml(x.name)+(x.id===room.myId?" (you)":"")+(sk?" • "+escHtml(sk.name):"")+"</span><span>Ready</span></div>"}).join("")
   +(others===0?"<div class='room-player'><span>Waiting for players…</span><span></span></div>":"");
  $("queueNote").textContent=room.connected
   ?"Players in this queue play the same mode, map and seed. Live positions and land % show on the minimap and leaderboard."
@@ -1014,7 +1041,8 @@ function updateFriendBoard(){const el=$("friendBoard");if(!room||!room.connected
  el.innerHTML="<div><b>👥 "+(room.kind==="public"?"Players":"Friends")+"</b><b>land</b></div>"+rows.map(r=>"<div><span>"+escHtml(r.name)+(r.alive?"":" 💀")+"</span><b>"+(+r.pct).toFixed(1)+"% • ⚔"+r.kills+"</b></div>").join("")}
 function roomTick(){if(!room||!room.connected||!running)return;const now=performance.now();
  if(now-roomLastSend<250)return;roomLastSend=now;const me=players[0];if(!me)return;
- roomSend({type:"state",state:{name:room.name,x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,
+ roomSend({type:"state",state:{name:room.name,x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,angle:Math.round(me.angle*100)/100,
+  skin:me.skin.id,outfit:save.outfit||null,color:me.color,team:me.team||0,
   pct:Math.round(territory(1)/playableCount*1000)/10,alive:me.alive,kills:killsMatch}})}
 $("roomBtn").onclick=()=>{audio();$("roomName").value=save.name;$("room").classList.remove("hidden");if(room)renderRoom()};
 $("createRoomBtn").onclick=()=>openRoom(makeRoomCode(),null,true);
@@ -1254,7 +1282,7 @@ renderMenu();
 if(save.adConsent===null)$("consent").classList.remove("hidden");
 window.__dominion={get G(){return G},get owner(){return owner},get trail(){return trail},get mask(){return mask},
  get playable(){return playableCount},get players(){return players},get deathFx(){return deathFx},get parts(){return parts},get elapsed(){return elapsed},startResultAnim,startPreviewAnim,capture,buildMask,pointInPoly,selectedMap,
- setMap(m){currentMap=m},makeRoomCode,parseRoomCode,roomLink,openRoom,getRoom(){return room},applyRoomSettings,queueCodeFor,queueSeedFor,queueBucket,joinPublicQueue,leaveRoom,renderQueue,haptic,HAPTIC_PATTERNS,adLoaded,shouldShowInterstitial,canRevive,MAPDATA,
+ setMap(m){currentMap=m},makeRoomCode,parseRoomCode,roomLink,openRoom,getRoom(){return room},applyRoomSettings,queueCodeFor,queueSeedFor,queueBucket,joinPublicQueue,leaveRoom,renderQueue,renderResultCompare,updateFriendBoard,haptic,HAPTIC_PATTERNS,adLoaded,shouldShowInterstitial,canRevive,MAPDATA,
  setSave(k,v){save[k]=v},getSave(){return save},stepPlayer,spawn,startMatch,eliminate,setMode(m){mode=MODES.find(x=>x.id===m)},SKINS,PREMIUM_SKINS,ALL_SKINS,CLOTHES,filteredPremiumSkins,filteredClothes,purchasePremiumSkin,purchaseClothes,CURRENCY_PACKS,purchasePack,matchRewards,MISSION_REWARDS,endMatch,equippedSkin,ownsSkin,equippedClothes,ownsClothes,drawCharacter,animProfile,renderShop,setClothFilter(f,t,a,r,q){clothFilter=f||"all";clothType=t||"all";clothAccess=a||"all";clothRarity=r||"all";clothQuery=q||"";clothLimit=1000;renderShop()},setShopFilter(f,r,q){shopFilter=f||"all";shopRarity=r||"all";shopQuery=q||"";shopLimit=1000;renderShop()}};
 // attract background
 buildMask();players=[spawn(1,false,60,60,0)];owner.fill(0);for(let y=52;y<69;y++)for(let x=52;x<69;x++)if(mask[idx(x,y)])owner[idx(x,y)]=1;markTerrDirty();draw();
