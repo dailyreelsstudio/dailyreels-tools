@@ -14,6 +14,8 @@ window.DOMINION_ADS_CONFIG = {
     reviveCountdownSeconds: 5,
     reviveProtectionSeconds: 3
   },
+  adsEnabledByDefault: true, // no consent popup on open; players can turn ads off in Settings
+  personalizedAdsByDefault: false,
   childSafe: true, // request non-personalized / child-safe ads when true
   testAdSeconds: 3
 };

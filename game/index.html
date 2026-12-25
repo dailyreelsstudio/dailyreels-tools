@@ -166,7 +166,10 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 <label>Control sensitivity <input type="range" id="setSens" min="5" max="20"></label>
 <label>Reduced effects <input type="checkbox" id="setFx"></label>
 <label>Vibration <input type="checkbox" id="setVibration"></label>
+<label>Ads <input type="checkbox" id="setAds"></label>
+<label>Personalized ads <input type="checkbox" id="setPersonalized"></label>
 <label>Child-safe ads <input type="checkbox" id="setChildSafe"></label>
+<p class="small"><a href="../privacy.html" target="_blank" rel="noopener" style="color:#7dd3fc">Privacy Policy</a> • Ads are on by default; turn them off here anytime.</p>
 <div class="row"><button id="removeAdsBtn">🚫 Remove Ads</button></div>
 <p class="small">Ads: test ads only until a real ad account is approved. To go live, add your own AdSense/AdMob IDs in game/ads-config.js (see that file). Remove Ads uses a test purchase flow until real payments are set up.</p>
 <div class="row"><button id="resetBtn">Reset progress</button><button data-close>Back</button></div></div></div>
@@ -182,9 +185,6 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 <div class="panel hidden" id="revive"><div class="card" style="text-align:center"><h1 style="font-size:40px">ELIMINATED!</h1>
 <p class="sub">Watch an ad to revive with your territory restored + 3s protection.<br>Offer ends in <b id="reviveCount">5</b>s</p>
 <div class="row"><button class="play" id="reviveAdBtn" style="font-size:19px">▶ Watch ad to revive</button><button id="reviveSkipBtn">No thanks</button></div></div></div>
-<div class="panel hidden" id="consent"><div class="card" style="text-align:center"><h1 style="font-size:32px">ADS &amp; PRIVACY</h1>
-<p class="sub">Dominion Arena is free and may show ads between matches and optional reward ads. No ads during gameplay. Child-safe, non-personalized ads are on by default. You can change this in Settings.</p>
-<div class="row"><button class="play" id="consentYes" style="font-size:18px">Accept ads</button><button id="consentNo">No ads</button></div></div></div>
 <div id="adOverlay" class="hidden"><div class="adbox"><div style="font-size:13px;letter-spacing:.2em;color:#fbbf24;font-weight:900" id="adKind">TEST AD</div>
 <h2 id="adTitle">Nightmare Studio</h2><p id="adText">This is a test ad. Real ads appear here after an ad account is approved and IDs are added in ads-config.js.</p>
 <div class="adbar"><i id="adProg"></i></div><div class="row"><button id="adClose" class="hidden">Close ✕</button><button id="adSkip">Skip ad</button></div></div></div>
@@ -328,7 +328,7 @@ endless:svgIcon("#34d399","<path d='M18.6 7.2c2.4 0 3.9 2.1 3.9 4.8s-1.5 4.8-3.9
 team:svgIcon("#60a5fa","<path d='M5 21V4'/><path d='M5 4h8l-2.5 3L13 10H5z' fill='#f43f5e' stroke='#f43f5e'/><path d='M19 21V9'/><path d='M19 9h-7l2.2 2.7L12 14.5h7z' fill='#38bdf8' stroke='#38bdf8'/>"),
 challenge:svgIcon("#fb923c","<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5.2'/><path d='m12 8.6 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L8.7 11l2.3-.3z' fill='currentColor' stroke='none'/>")};
 let save; try{save=JSON.parse(localStorage.getItem("dominionArena")||"null")}catch(e){} const hadSave=!!save;
-save=Object.assign({name:"NightPlayer",coins:250,gems:5,xp:0,level:1,matches:0,wins:0,kills:0,best:0,skin:"nova",owned:["nova"],premiumOwned:[],clothesOwned:[],outfit:null,music:true,sfx:true,sens:11,fx:false,vibration:true,day:"",claimed:{},diff:"medium",mapLabel:"Classic Arena",mapPoly:null,mapStates:null,mapCities:null,adConsent:null,childSafe:true,removeAds:false},save||{});
+save=Object.assign({name:"NightPlayer",coins:250,gems:5,xp:0,level:1,matches:0,wins:0,kills:0,best:0,skin:"nova",owned:["nova"],premiumOwned:[],clothesOwned:[],outfit:null,music:true,sfx:true,sens:11,fx:false,vibration:true,day:"",claimed:{},diff:"medium",mapLabel:"Classic Arena",mapPoly:null,mapStates:null,mapCities:null,adConsent:true,adsEnabled:true,personalizedAds:false,childSafe:true,removeAds:false},save||{});
 if(!Array.isArray(save.owned))save.owned=["nova"];if(!Array.isArray(save.premiumOwned))save.premiumOwned=[];
 save.premiumOwned=save.premiumOwned.filter(id=>PREMIUM_SKINS.some(s=>s.id===id));
 if(!Array.isArray(save.clothesOwned))save.clothesOwned=[];
@@ -871,14 +871,14 @@ addEventListener("pointerup",()=>{if(players[0]&&!keys.shift)players[0].boost=fa
 
 // ---------- Ads (test mode until real IDs in ads-config.js) ----------
 const ADS=window.DOMINION_ADS_CONFIG||{testMode:true,ids:{},frequency:{interstitialEveryMatches:3,reviveCountdownSeconds:5,reviveProtectionSeconds:3},testAdSeconds:3};
-function adLoaded(kind){if(save.adConsent!==true)return false;if(ADS.testMode)return true;return !!(ADS.ids&&ADS.ids[kind])}
+function adLoaded(kind){if(save.adsEnabled===false)return false;if(ADS.testMode)return true;return !!(ADS.ids&&ADS.ids[kind])}
 function shouldShowInterstitial(){const f=ADS.frequency||{};return !save.removeAds&&adLoaded("interstitial")&&save.matches>1&&save.matches%(f.interstitialEveryMatches||3)===0}
 function canRevive(){return !revivedThisMatch&&adLoaded("rewarded")}
 let adDone=null,adTimer=null;
 function showAd(kind,onDone){ // reward ONLY if ad completes; skip/fail = no reward
  if(!adLoaded(kind)){onDone(false);return}
  adDone=onDone;$("adOverlay").classList.remove("hidden");
- $("adKind").textContent=(ADS.testMode?"TEST AD":"AD")+" • "+kind.toUpperCase()+(save.childSafe?" • child-safe":"");
+ $("adKind").textContent=(ADS.testMode?"TEST AD":"AD")+" • "+kind.toUpperCase()+(save.childSafe?" • child-safe":save.personalizedAds?" • personalized":" • non-personalized");
  $("adClose").classList.add("hidden");$("adSkip").classList.remove("hidden");
  const total=(ADS.testAdSeconds||3)*1000,t0=performance.now();clearInterval(adTimer);
  adTimer=setInterval(()=>{const pct=Math.min(100,(performance.now()-t0)/total*100);$("adProg").style.width=pct+"%";
@@ -1253,7 +1253,7 @@ function renderMenu(){$("pname").value=save.name;$("profile").innerHTML="<span c
  $("mapLabel").textContent=currentMap.label;
  const showBanner=!save.removeAds&&adLoaded("banner");$("banner").classList.toggle("hidden",!showBanner);
  $("banner").textContent=(ADS.testMode?"TEST AD":"AD")+" — banner (menus only, never in gameplay)";
- $("setChildSafe").checked=save.childSafe;
+ $("setChildSafe").checked=save.childSafe;$("setAds").checked=save.adsEnabled!==false;$("setPersonalized").checked=!!save.personalizedAds&&!save.childSafe;$("setPersonalized").disabled=!!save.childSafe;
  $("removeAdsBtn").textContent=save.removeAds?"✅ Ads removed (reward ads still optional)":"🚫 Remove Ads";
  $("setMusic").checked=save.music;$("setSfx").checked=save.sfx;$("setSens").value=save.sens;$("setFx").checked=save.fx;$("setVibration").checked=save.vibration!==false;
  $("soundBtn").textContent=save.sfx?"🔊 Sound":"🔇 Muted"}
@@ -1271,15 +1271,14 @@ $("setSens").oninput=e=>{save.sens=+e.target.value;persist()};
 $("setFx").onchange=e=>{save.fx=e.target.checked;persist()};
 $("setVibration").onchange=e=>{save.vibration=e.target.checked;persist();if(save.vibration)haptic("capture")};
 $("resetBtn").onclick=()=>{if(confirm("Reset all Dominion Arena progress?")){localStorage.removeItem("dominionArena");location.reload()}};
-$("setChildSafe").onchange=e=>{save.childSafe=e.target.checked;persist()};
+$("setChildSafe").onchange=e=>{save.childSafe=e.target.checked;if(save.childSafe)save.personalizedAds=false;persist();renderMenu()};
 $("removeAdsBtn").onclick=()=>{if(save.removeAds)return;
  if(confirm("TEST purchase: remove banner/interstitial ads? No real payment is set up yet — this only sets the flag for testing. Optional reward ads stay available.")){
   save.removeAds=true;persist();renderMenu()}};
-$("consentYes").onclick=()=>{save.adConsent=true;persist();$("consent").classList.add("hidden");renderMenu()};
-$("consentNo").onclick=()=>{save.adConsent=false;persist();$("consent").classList.add("hidden");renderMenu()};
+$("setAds").onchange=e=>{save.adsEnabled=e.target.checked;save.adConsent=e.target.checked;persist();renderMenu()};
+$("setPersonalized").onchange=e=>{save.personalizedAds=e.target.checked&&!save.childSafe;persist();renderMenu()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)$("pauseBtn").click()});
 renderMenu();
-if(save.adConsent===null)$("consent").classList.remove("hidden");
 window.__dominion={get G(){return G},get owner(){return owner},get trail(){return trail},get mask(){return mask},
  get playable(){return playableCount},get players(){return players},get deathFx(){return deathFx},get parts(){return parts},get elapsed(){return elapsed},startResultAnim,startPreviewAnim,capture,buildMask,pointInPoly,selectedMap,
  setMap(m){currentMap=m},makeRoomCode,parseRoomCode,roomLink,openRoom,getRoom(){return room},applyRoomSettings,queueCodeFor,queueSeedFor,queueBucket,joinPublicQueue,leaveRoom,renderQueue,renderResultCompare,updateFriendBoard,haptic,HAPTIC_PATTERNS,adLoaded,shouldShowInterstitial,canRevive,MAPDATA,
