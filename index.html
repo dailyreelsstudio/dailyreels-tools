@@ -19,50 +19,49 @@
 .splash{display:none}
 html[data-splash="1"]{overflow:hidden}
 html[data-splash="1"] .splash{display:grid;place-items:center;position:fixed;inset:0;z-index:999;
-  background:#000;opacity:1;transition:opacity .5s ease;cursor:pointer;overflow:hidden}
+  background:#000;opacity:1;transition:opacity .35s ease;cursor:pointer;overflow:hidden;contain:strict}
 html[data-splash="1"] .splash.leaving{opacity:0;pointer-events:none}
-.splash-logo{position:relative;text-align:center;transform-origin:50% 50%;
+.splash-logo{position:relative;text-align:center;transform-origin:50% 50%;backface-visibility:hidden;
   font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  animation:splash-zoom 3s cubic-bezier(.7,0,.84,0) forwards;will-change:transform,opacity,filter}
+  animation:splash-zoom 3s cubic-bezier(.55,0,.85,.36) forwards;will-change:transform,opacity}
 .splash-line{display:block;white-space:nowrap;line-height:1.04}
 .splash-line-main{color:#fff;font-size:clamp(2.65rem,11.5vw,7.5rem);font-weight:750;letter-spacing:-.045em}
 .splash-line-studio{color:#e50914;font-size:clamp(1.35rem,5.4vw,3.35rem);font-weight:750;
   letter-spacing:.34em;margin-left:.34em;margin-top:.12em}
-.splash-letter{display:inline-block;opacity:0;clip-path:inset(-12% 102% -18% 0);
-  transform:translateY(.09em) scale(.96);transform-origin:0 70%;
+.splash-letter{display:inline-block;opacity:0;
+  transform:translate3d(-.06em,.09em,0) scale(.08,.96);transform-origin:0 70%;
   animation:splash-write .34s cubic-bezier(.22,.8,.24,1) forwards;
-  animation-delay:calc(120ms + var(--i)*78ms);will-change:clip-path,transform,opacity}
+  animation-delay:calc(120ms + var(--i)*78ms)}
 .splash-d{position:relative}
 .splash-d::after{content:"";position:absolute;left:.17em;top:50%;width:0;height:0;
   transform:translateY(-50%);border-top:.15em solid transparent;border-bottom:.15em solid transparent;
   border-left:.24em solid #e50914;opacity:0;animation:splash-play .28s ease forwards;animation-delay:.34s}
 @keyframes splash-write{
-  0%{opacity:0;clip-path:inset(-12% 102% -18% 0);transform:translateY(.09em) scale(.96)}
+  0%{opacity:0;transform:translate3d(-.06em,.09em,0) scale(.08,.96)}
   55%{opacity:1}
-  100%{opacity:1;clip-path:inset(-12% -8% -18% 0);transform:translateY(0) scale(1)}}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1,1)}}
 @keyframes splash-play{to{opacity:1}}
+/* One continuous GPU zoom (transform/opacity only, no blur) so it cannot
+   stutter on the way through to the website. */
 @keyframes splash-zoom{
-  0%,60%{transform:scale(1);opacity:1;filter:blur(0)}
-  76%{transform:scale(1.08);opacity:1;filter:blur(0)}
-  90%{transform:scale(4.6);opacity:1;filter:blur(1px)}
-  100%{transform:scale(15);opacity:0;filter:blur(9px)}}
-html[data-splash="1"] main{animation:site-reveal 3s ease forwards}
-@keyframes site-reveal{0%,78%{opacity:.25;transform:scale(1.035)}100%{opacity:1;transform:scale(1)}}
+  0%,58%{transform:translate3d(0,0,0) scale(1);opacity:1}
+  88%{transform:translate3d(0,0,0) scale(3.9);opacity:1}
+  100%{transform:translate3d(0,0,0) scale(9);opacity:0}}
 .splash-skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
   background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:10px 20px;font:inherit;font-size:.92rem;font-weight:650;cursor:pointer;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:44px;z-index:2}
+  min-height:44px;z-index:2}
 .splash-skip:hover{background:rgba(229,9,20,.28);border-color:rgba(229,9,20,.65)}
 .splash-sound{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left));
   background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:10px 18px;font:inherit;font-size:.92rem;font-weight:650;cursor:pointer;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:44px;z-index:2}
+  min-height:44px;z-index:2}
 .splash-sound:hover{background:rgba(229,9,20,.28);border-color:rgba(229,9,20,.65)}
 .splash-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.1)}
-.splash-bar i{display:block;height:100%;width:0;background:#e50914;
+.splash-bar i{display:block;height:100%;width:100%;background:#e50914;transform:scaleX(0);transform-origin:0 50%;
   animation:splash-progress 3s linear forwards}
-@keyframes splash-progress{from{width:0}to{width:100%}}
-@media(prefers-reduced-motion:reduce){.splash{display:none!important}html[data-splash="1"] main{animation:none}}
+@keyframes splash-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.splash{display:none!important}}
 </style>
 <script>
 /* Decide before first paint: splash once per session, not for reduced motion. */
@@ -197,6 +196,6 @@ html[data-splash="1"] main{animation:site-reveal 3s ease forwards}
 <span><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="terms.html">Terms</a></span>
 </div></footer>
 <script src="assets/tools.js"></script>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=zoomfix1"></script>
 </body>
 </html>
