@@ -25,13 +25,15 @@ html[data-splash="1"] .splash.leaving{opacity:0;pointer-events:none}
   font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   animation:splash-zoom 3s cubic-bezier(.55,0,.85,.36) forwards;will-change:transform,opacity}
 .splash-line{display:block;white-space:nowrap;line-height:1.04}
-.splash-line-main{color:#fff;font-size:clamp(2.65rem,11.5vw,7.5rem);font-weight:750;letter-spacing:-.045em}
+.splash-line-main{color:#fff;font-size:clamp(1.85rem,8vw,5.25rem);font-weight:750;letter-spacing:-.045em}
+.splash-red{color:#e50914}
+.splash-space{width:.28em}
 .splash-line-studio{color:#e50914;font-size:clamp(1.35rem,5.4vw,3.35rem);font-weight:750;
   letter-spacing:.34em;margin-left:.34em;margin-top:.12em}
 .splash-letter{display:inline-block;opacity:0;
   transform:translate3d(-.06em,.09em,0) scale(.08,.96);transform-origin:0 70%;
   animation:splash-write .34s cubic-bezier(.22,.8,.24,1) forwards;
-  animation-delay:calc(120ms + var(--i)*78ms)}
+  animation-delay:calc(120ms + var(--i)*70ms)}
 .splash-d{position:relative}
 .splash-d::after{content:"";position:absolute;left:.17em;top:50%;width:0;height:0;
   transform:translateY(-50%);border-top:.15em solid transparent;border-bottom:.15em solid transparent;
@@ -76,8 +78,7 @@ html[data-splash="1"] .splash.leaving{opacity:0;pointer-events:none}
 <body>
 <div class="splash" id="splash" role="dialog" aria-label="DailyReels Studio opening animation">
 <div class="splash-logo" id="splash-logo" aria-hidden="true">
-<span class="splash-line splash-line-main"><span class="splash-letter splash-d" style="--i:0">D</span><span class="splash-letter" style="--i:1">a</span><span class="splash-letter" style="--i:2">i</span><span class="splash-letter" style="--i:3">l</span><span class="splash-letter" style="--i:4">y</span><span class="splash-letter" style="--i:5">R</span><span class="splash-letter" style="--i:6">e</span><span class="splash-letter" style="--i:7">e</span><span class="splash-letter" style="--i:8">l</span><span class="splash-letter" style="--i:9">s</span></span>
-<span class="splash-line splash-line-studio"><span class="splash-letter" style="--i:10">S</span><span class="splash-letter" style="--i:11">t</span><span class="splash-letter" style="--i:12">u</span><span class="splash-letter" style="--i:13">d</span><span class="splash-letter" style="--i:14">i</span><span class="splash-letter" style="--i:15">o</span></span>
+<span class="splash-line splash-line-main"><span class="splash-letter splash-d" style="--i:0">D</span><span class="splash-letter" style="--i:1">a</span><span class="splash-letter" style="--i:2">i</span><span class="splash-letter" style="--i:3">l</span><span class="splash-letter" style="--i:4">y</span><span class="splash-letter" style="--i:5">R</span><span class="splash-letter" style="--i:6">e</span><span class="splash-letter" style="--i:7">e</span><span class="splash-letter" style="--i:8">l</span><span class="splash-letter" style="--i:9">s</span><span class="splash-letter splash-space" style="--i:10">&nbsp;</span><span class="splash-letter splash-red" style="--i:11">S</span><span class="splash-letter splash-red" style="--i:12">t</span><span class="splash-letter splash-red" style="--i:13">u</span><span class="splash-letter splash-red" style="--i:14">d</span><span class="splash-letter splash-red" style="--i:15">i</span><span class="splash-letter splash-red" style="--i:16">o</span></span><span class="splash-letter" style="--i:11">t</span><span class="splash-letter" style="--i:12">u</span><span class="splash-letter" style="--i:13">d</span><span class="splash-letter" style="--i:14">i</span><span class="splash-letter" style="--i:15">o</span></span>
 </div>
 <audio id="splash-audio" preload="auto" src="assets/opening-sound.mp3"></audio>
 <button class="splash-skip" id="splash-skip" type="button">Skip</button>
