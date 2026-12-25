@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free SRT Time Shifter — Fix Out-of-Sync Subtitles Online | DailyReels Tools</title>
+<meta name="description" content="Shift all SRT/WebVTT subtitle timings forward or backward by any number of seconds. Free online subtitle sync fixer, runs in your browser.">
+<link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/srt-time-shifter.html">
+<meta property="og:title" content="Free SRT Time Shifter — Fix Out-of-Sync Subtitles Online | DailyReels Tools">
+<meta property="og:description" content="Shift all SRT/WebVTT subtitle timings forward or backward by any number of seconds. Free online subtitle sync fixer, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/srt-time-shifter.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "SRT Time Shifter", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/srt-time-shifter.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Shift all SRT/WebVTT subtitle timings forward or backward by any number of seconds. Free online subtitle sync fixer, runs in your browser."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I shift subtitles earlier instead of later?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 enter a negative number such as -2.5 and every cue moves 2.5 seconds earlier. Cues that would end before 0:00 are dropped and reported."}}, {"@type": "Question", "name": "Does it accept WebVTT files?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, WebVTT input is auto-detected and the output is a clean SRT file."}}, {"@type": "Question", "name": "My subtitles drift more and more \u2014 will shifting help?", "acceptedAnswer": {"@type": "Answer", "text": "A constant shift fixes a fixed offset. Growing drift usually means a frame-rate mismatch (23.976 vs 25 fps), which needs a stretch/rate conversion instead."}}]}]}</script>
+</head>
+<body><header class="site"><div class="wrap">
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<nav class="main" aria-label="Main">
+<a href="../index.html">All Tools</a>
+<a href="../tools/caption-safe-zone-converter.html">Captions</a>
+<a href="../tools/copyright-risk-checker.html">Copyright</a>
+<a href="../tools/hashtag-generator.html">Hashtags</a>
+<a href="../about.html">About</a>
+</nav></div></header><main><div class="wrap">
+<h1 class="page">SRT Time Shifter</h1>
+<p class="lede">Subtitles appearing too early or too late? Paste your SRT or WebVTT, enter how many seconds to shift (use a negative number to move them earlier), and download the fixed file. Runs entirely in your browser.</p>
+<div class="tool-layout">
+<div><div class="tool">
+<label for="shFile">Upload SRT / WebVTT file (or paste below)</label>
+<input type="file" id="shFile" accept=".srt,.vtt,text/plain">
+<label for="shInput">Subtitle text</label>
+<textarea id="shInput" placeholder="Paste your SRT or WebVTT here…">1
+00:00:00,000 --> 00:00:01,800
+Wait - don't scroll!
+
+2
+00:00:01,800 --> 00:00:03,600
+Your captions are hiding
+behind the app buttons.</textarea>
+<div class="row">
+<div><label for="shSeconds">Shift by (seconds)</label>
+<input type="number" id="shSeconds" value="1.5" step="0.1"></div>
+</div>
+<p style="color:var(--muted);font-size:.92rem">Positive = subtitles appear later. Negative (e.g. -2) = subtitles appear earlier. Cues shifted completely before 0:00 are removed.</p>
+<button class="btn" id="shBtn" type="button">Shift &amp; download .srt</button>
+<button class="btn secondary" id="shPreviewBtn" type="button">Preview</button>
+<p class="msg" id="shMsg" role="status"></p>
+<div class="out" id="shOut"></div>
+</div></div>
+<aside class="side reveal"><h2>Finding the right shift</h2>
+<ul>
+<li>Play the video and note when the first line is <b>spoken</b> vs when its caption <b>appears</b>.</li>
+<li>Caption 2s before the voice? Shift by <b>+2</b>.</li>
+<li>Caption 1.5s after the voice? Shift by <b>-1.5</b>.</li>
+<li>If sync drifts worse over time, the subtitle file was made for a different frame rate — a constant shift will not fully fix that.</li>
+</ul></aside>
+</div>
+<!-- AdSense ad unit goes here after approval -->
+<div class="ad-slot" aria-hidden="true">Advertisement</div>
+<section class="content"><h2>How to use it</h2>
+<ol><li>Paste or upload your subtitle file.</li><li>Enter the shift in seconds (decimals allowed, e.g. 0.75).</li><li>Download the corrected SRT and re-import it into your editor or player.</li></ol>
+<p>Tip: after shifting, run the file through the <a href="caption-safe-zone-converter.html">Caption Safe-Zone Converter</a> so the fixed captions also sit clear of the Instagram/YouTube buttons.</p>
+<h2 style="margin-top:38px">Frequently asked questions</h2><details><summary>Can I shift subtitles earlier instead of later?</summary><p>Yes — enter a negative number such as -2.5 and every cue moves 2.5 seconds earlier. Cues that would end before 0:00 are dropped and reported.</p></details><details><summary>Does it accept WebVTT files?</summary><p>Yes, WebVTT input is auto-detected and the output is a clean SRT file.</p></details><details><summary>My subtitles drift more and more — will shifting help?</summary><p>A constant shift fixes a fixed offset. Growing drift usually means a frame-rate mismatch (23.976 vs 25 fps), which needs a stretch/rate conversion instead.</p></details>
+<h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="hashtag-generator.html">Hashtag Generator →</a><a href="reel-hook-generator.html">Reel Hook Generator →</a><a href="youtube-title-checker.html">YouTube Title Checker →</a><a href="aspect-ratio-calculator.html">Aspect Ratio Calculator →</a></div>
+</section>
+</div></main><footer class="site"><div class="wrap">
+<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
+</div></footer>
+<script src="../assets/tools.js"></script>
+<script src="../assets/site.js"></script><script>
+var shName='subtitles';
+document.getElementById('shFile').addEventListener('change',function(){
+  DRT.readFile(this,document.getElementById('shInput'),function(name){shName=name.replace(/\.(srt|vtt)$/i,'');});
+});
+function shiftNow(){
+  var secs=parseFloat(document.getElementById('shSeconds').value);
+  var msg=document.getElementById('shMsg');
+  if(isNaN(secs)){msg.className='msg bad';msg.textContent='Enter a number of seconds first.';return null;}
+  var r=DailyReelsTools.shiftSubtitles(document.getElementById('shInput').value,secs);
+  if(!r.total){msg.className='msg bad';msg.textContent='No subtitle cues found — check the format.';return null;}
+  msg.className='msg ok';
+  msg.textContent='Shifted '+r.kept+' cues by '+secs+'s'+(r.dropped?' ('+r.dropped+' dropped before 0:00)':'')+'.';
+  return r.srt;
+}
+document.getElementById('shBtn').addEventListener('click',function(){var s=shiftNow();if(s)DRT.download(shName+'-shifted.srt',s);});
+document.getElementById('shPreviewBtn').addEventListener('click',function(){var s=shiftNow();if(s)document.getElementById('shOut').textContent=s;});
+</script>
+</body>
+</html>

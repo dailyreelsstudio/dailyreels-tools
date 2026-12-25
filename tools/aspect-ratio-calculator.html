@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Aspect Ratio Calculator — 9:16, 16:9, 1:1 Sizes for Reels | DailyReels Tools</title>
+<meta name="description" content="Calculate any aspect ratio and get exact resize dimensions for 9:16 reels, 16:9 YouTube, 1:1 and 4:5 posts. Free and instant.">
+<link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/aspect-ratio-calculator.html">
+<meta property="og:title" content="Free Aspect Ratio Calculator — 9:16, 16:9, 1:1 Sizes for Reels | DailyReels Tools">
+<meta property="og:description" content="Calculate any aspect ratio and get exact resize dimensions for 9:16 reels, 16:9 YouTube, 1:1 and 4:5 posts. Free and instant.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/aspect-ratio-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Aspect Ratio Calculator", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/aspect-ratio-calculator.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Calculate any aspect ratio and get exact resize dimensions for 9:16 reels, 16:9 YouTube, 1:1 and 4:5 posts. Free and instant."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What size should an Instagram Reel be?", "acceptedAnswer": {"@type": "Answer", "text": "1080\u00d71920 pixels (9:16). Keep important text inside the safe zone \u2014 our Caption Safe-Zone Converter handles that for subtitles."}}, {"@type": "Question", "name": "What is the aspect ratio of 1080\u00d71350?", "acceptedAnswer": {"@type": "Answer", "text": "4:5, the tallest portrait size Instagram feed posts display without cropping."}}, {"@type": "Question", "name": "Why does my video get black bars?", "acceptedAnswer": {"@type": "Answer", "text": "The video ratio does not match the platform's frame. Export at the platform ratio (usually 9:16 vertical) instead of letting the app pad it."}}]}]}</script>
+</head>
+<body><header class="site"><div class="wrap">
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<nav class="main" aria-label="Main">
+<a href="../index.html">All Tools</a>
+<a href="../tools/caption-safe-zone-converter.html">Captions</a>
+<a href="../tools/copyright-risk-checker.html">Copyright</a>
+<a href="../tools/hashtag-generator.html">Hashtags</a>
+<a href="../about.html">About</a>
+</nav></div></header><main><div class="wrap">
+<h1 class="page">Aspect Ratio Calculator</h1>
+<p class="lede">Enter a width and height to get the simplified ratio, plus a resize table showing exact dimensions for Reels/Shorts (9:16), YouTube (16:9), square (1:1) and feed portrait (4:5).</p>
+<div class="tool-layout">
+<div><div class="tool">
+<div class="row">
+<div><label for="arW">Width (px)</label><input type="number" id="arW" value="1080" min="1"></div>
+<div><label for="arH">Height (px)</label><input type="number" id="arH" value="1920" min="1"></div>
+</div>
+<button class="btn" id="arBtn" type="button">Calculate</button>
+<div id="arResult"></div>
+</div></div>
+<aside class="side reveal"><h2>Standard creator sizes</h2>
+<ul>
+<li><b>Reels / Shorts / TikTok:</b> 1080×1920 (9:16)</li>
+<li><b>YouTube video:</b> 1920×1080 (16:9)</li>
+<li><b>Thumbnail:</b> 1280×720 (16:9)</li>
+<li><b>Feed portrait:</b> 1080×1350 (4:5)</li>
+<li><b>Square post:</b> 1080×1080 (1:1)</li>
+</ul></aside>
+</div>
+<!-- AdSense ad unit goes here after approval -->
+<div class="ad-slot" aria-hidden="true">Advertisement</div>
+<section class="content"><h2>How to use it</h2>
+<p>Enter your current dimensions. The table shows, for each standard ratio, the height that matches your width and the width that matches your height — use those numbers as your export size in CapCut, Premiere or Canva so nothing gets stretched or cropped unexpectedly.</p>
+<h2 style="margin-top:38px">Frequently asked questions</h2><details><summary>What size should an Instagram Reel be?</summary><p>1080×1920 pixels (9:16). Keep important text inside the safe zone — our Caption Safe-Zone Converter handles that for subtitles.</p></details><details><summary>What is the aspect ratio of 1080×1350?</summary><p>4:5, the tallest portrait size Instagram feed posts display without cropping.</p></details><details><summary>Why does my video get black bars?</summary><p>The video ratio does not match the platform's frame. Export at the platform ratio (usually 9:16 vertical) instead of letting the app pad it.</p></details>
+<h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="video-file-size-calculator.html">Video File Size Calculator →</a><a href="word-counter.html">Word Counter & Speaking Time →</a><a href="caption-safe-zone-converter.html">Caption Safe-Zone Converter →</a><a href="copyright-risk-checker.html">Copyright Risk Checker →</a></div>
+</section>
+</div></main><footer class="site"><div class="wrap">
+<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
+</div></footer>
+<script src="../assets/tools.js"></script>
+<script src="../assets/site.js"></script><script>
+function calcAr(){
+  var w=+document.getElementById('arW').value,h=+document.getElementById('arH').value;
+  var r=DailyReelsTools.aspectRatio(w,h);
+  var el=document.getElementById('arResult');
+  if(!r){el.innerHTML='<p class="msg bad">Enter a valid width and height.</p>';return;}
+  var rows=r.table.map(function(t){
+    return '<tr><td>'+DRT.esc(t.name)+'</td><td>'+w+' × '+t.heightForWidth+'</td><td>'+t.widthForHeight+' × '+h+'</td></tr>';
+  }).join('');
+  el.innerHTML='<div class="stats"><div class="stat"><b>'+r.simplified+'</b><span>simplified ratio</span></div>'+
+    '<div class="stat"><b>'+r.decimal+'</b><span>decimal</span></div>'+
+    '<div class="stat"><b>'+(r.commonName||'—')+'</b><span>standard name</span></div></div>'+
+    '<table><tr><th>Target</th><th>Same width ('+w+')</th><th>Same height ('+h+')</th></tr>'+rows+'</table>';
+}
+document.getElementById('arBtn').addEventListener('click',calcAr);
+calcAr();
+</script>
+</body>
+</html>

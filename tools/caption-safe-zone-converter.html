@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Reel Caption Safe-Zone Converter — SRT/VTT to ASS | DailyReels Tools</title>
+<meta name="description" content="Convert SRT or WebVTT subtitles into safe-zone ASS captions for Instagram Reels, YouTube Shorts and TikTok. Free, no signup, runs in your browser.">
+<link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/caption-safe-zone-converter.html">
+<meta property="og:title" content="Free Reel Caption Safe-Zone Converter — SRT/VTT to ASS | DailyReels Tools">
+<meta property="og:description" content="Convert SRT or WebVTT subtitles into safe-zone ASS captions for Instagram Reels, YouTube Shorts and TikTok. Free, no signup, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/caption-safe-zone-converter.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Caption Safe-Zone Converter", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/caption-safe-zone-converter.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Convert SRT or WebVTT subtitles into safe-zone ASS captions for Instagram Reels, YouTube Shorts and TikTok. Free, no signup, runs in your browser."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this caption converter really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It runs 100% in your browser \u2014 no signup, no upload, no watermark. Your subtitle file never leaves your device."}}, {"@type": "Question", "name": "SRT vs ASS \u2014 which should I use for reels?", "acceptedAnswer": {"@type": "Answer", "text": "Use SRT when the platform renders captions itself. Use ASS when you burn captions into the video, because ASS controls position, font and outline so text stays clear of the app UI."}}, {"@type": "Question", "name": "Why are my captions hidden behind Instagram buttons?", "acceptedAnswer": {"@type": "Answer", "text": "Default subtitle position is the very bottom of the frame, where Instagram draws the username, caption and action buttons. Safe-zone margins lift the text above that area."}}, {"@type": "Question", "name": "Does it work with WebVTT (.vtt) files?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 paste or upload WebVTT and it is detected automatically, including cue settings and inline tags."}}]}]}</script>
+</head>
+<body><header class="site"><div class="wrap">
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<nav class="main" aria-label="Main">
+<a href="../index.html">All Tools</a>
+<a href="../tools/caption-safe-zone-converter.html">Captions</a>
+<a href="../tools/copyright-risk-checker.html">Copyright</a>
+<a href="../tools/hashtag-generator.html">Hashtags</a>
+<a href="../about.html">About</a>
+</nav></div></header><main><div class="wrap">
+<h1 class="page">Caption Safe-Zone Converter</h1>
+<p class="lede">Instagram, YouTube and TikTok cover the bottom of your 9:16 video with buttons and captions — exactly where normal subtitles sit. This free converter moves your captions into the safe zone and exports an ASS file your editor can burn in. Everything runs in your browser; your file never leaves your device.</p>
+<div class="tool-layout">
+<div><div class="tool">
+<label for="capFile">Upload SRT / WebVTT file (or paste below)</label>
+<input type="file" id="capFile" accept=".srt,.vtt,text/plain">
+<label for="capInput">Subtitle text</label>
+<textarea id="capInput" placeholder="Paste your SRT or WebVTT here…">1
+00:00:00,000 --> 00:00:01,800
+Wait - don't scroll!
+
+2
+00:00:01,800 --> 00:00:03,600
+Your captions are hiding
+behind the app buttons.</textarea>
+<div class="row">
+<div><label for="capPlatform">Platform</label>
+<select id="capPlatform"><option value="instagram">Instagram Reels</option><option value="youtube">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="generic">Generic 9:16</option></select></div>
+<div><label for="capPosition">Caption position</label>
+<select id="capPosition"><option value="bottom-safe">Bottom safe zone</option><option value="center">Center</option><option value="top-safe">Top safe zone</option></select></div>
+<div><label for="capSize">Font size (1080×1920)</label>
+<input type="number" id="capSize" value="64" min="24" max="140"></div>
+<div><label for="capAlive">Alive captions</label>
+<select id="capAlive"><option value="no">No — fixed position</option><option value="yes">Yes — move + tilt per line</option></select></div>
+</div>
+<button class="btn" id="capBtn" type="button">Convert &amp; download .ass</button>
+<button class="btn secondary" id="capPreviewBtn" type="button">Preview</button>
+<p class="msg" id="capMsg" role="status"></p>
+<div class="out" id="capOut"></div>
+</div></div>
+<aside class="side reveal"><h2>Why captions get hidden</h2>
+<p>On a 1080×1920 reel, the bottom ~18–23% is covered by the username, caption text and progress bar, and the right side by like/comment buttons. Captions placed at the very bottom sit under that UI.</p>
+<ul>
+<li><b>Instagram</b> needs the biggest bottom margin (~21%).</li>
+<li><b>TikTok</b> needs even more (~23%).</li>
+<li><b>YouTube Shorts</b> sits in between (~20%).</li>
+</ul>
+<p>Pick your platform and the converter applies the right margins automatically. Open-source engine: <a href="https://github.com/dailyreelsstudio/reelsafe-captions">reelsafe-captions on GitHub</a>.</p></aside>
+</div>
+<!-- AdSense ad unit goes here after approval -->
+<div class="ad-slot" aria-hidden="true">Advertisement</div>
+<section class="content"><h2>How to use it</h2>
+<ol>
+<li>Paste your subtitles or upload an .srt/.vtt file (from CapCut, Premiere, Whisper, YouTube, anywhere).</li>
+<li>Choose the platform you will post on — margins differ per app.</li>
+<li>Optionally turn on <b>alive captions</b>: each line appears at a slightly different safe position with a small tilt, so text feels dynamic instead of pinned.</li>
+<li>Download the .ass file and import it in CapCut Desktop, Premiere Pro, DaVinci Resolve or FFmpeg (<code>ffmpeg -i in.mp4 -vf ass=captions.ass out.mp4</code>) to burn captions into the video.</li>
+</ol>
+<h2>What is an ASS file?</h2>
+<p>ASS (Advanced SubStation Alpha) is a subtitle format that stores font, size, colour, outline and exact screen position — unlike SRT, which only stores text and timing. That position control is what keeps your captions inside the safe zone on every phone.</p>
+<h2 style="margin-top:38px">Frequently asked questions</h2><details><summary>Is this caption converter really free?</summary><p>Yes. It runs 100% in your browser — no signup, no upload, no watermark. Your subtitle file never leaves your device.</p></details><details><summary>SRT vs ASS — which should I use for reels?</summary><p>Use SRT when the platform renders captions itself. Use ASS when you burn captions into the video, because ASS controls position, font and outline so text stays clear of the app UI.</p></details><details><summary>Why are my captions hidden behind Instagram buttons?</summary><p>Default subtitle position is the very bottom of the frame, where Instagram draws the username, caption and action buttons. Safe-zone margins lift the text above that area.</p></details><details><summary>Does it work with WebVTT (.vtt) files?</summary><p>Yes — paste or upload WebVTT and it is detected automatically, including cue settings and inline tags.</p></details>
+<h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="copyright-risk-checker.html">Copyright Risk Checker →</a><a href="srt-time-shifter.html">SRT Time Shifter →</a><a href="hashtag-generator.html">Hashtag Generator →</a><a href="reel-hook-generator.html">Reel Hook Generator →</a></div>
+</section>
+</div></main><footer class="site"><div class="wrap">
+<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
+</div></footer>
+<script src="../assets/tools.js"></script>
+<script src="../assets/site.js"></script><script>
+var capName='captions';
+document.getElementById('capFile').addEventListener('change',function(){
+  DRT.readFile(this,document.getElementById('capInput'),function(name){
+    capName=name.replace(/\.(srt|vtt)$/i,'');
+    document.getElementById('capMsg').textContent='Loaded '+name;
+  });
+});
+function convertCap(){
+  var cues=DailyReelsTools.parseSubtitles(document.getElementById('capInput').value);
+  var msg=document.getElementById('capMsg');
+  if(!cues.length){msg.className='msg bad';msg.textContent='No subtitle cues found — check the format and try again.';return null;}
+  var ass=DailyReelsTools.renderASS(cues,{
+    platform:document.getElementById('capPlatform').value,
+    position:document.getElementById('capPosition').value,
+    fontSize:+document.getElementById('capSize').value||64,
+    alive:document.getElementById('capAlive').value==='yes'});
+  msg.className='msg ok';msg.textContent='Converted '+cues.length+' caption lines.';
+  return ass;
+}
+document.getElementById('capBtn').addEventListener('click',function(){
+  var ass=convertCap(); if(ass) DRT.download(capName+'-safezone.ass',ass);
+});
+document.getElementById('capPreviewBtn').addEventListener('click',function(){
+  var ass=convertCap(); if(ass) document.getElementById('capOut').textContent=ass;
+});
+</script>
+</body>
+</html>

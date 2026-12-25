@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Word Counter &amp; Voiceover Speaking Time Calculator | DailyReels Tools</title>
+<meta name="description" content="Count words and characters, and estimate reading time and voiceover duration for reel scripts, Shorts and captions. Free, instant, private.">
+<link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/word-counter.html">
+<meta property="og:title" content="Free Word Counter &amp; Voiceover Speaking Time Calculator | DailyReels Tools">
+<meta property="og:description" content="Count words and characters, and estimate reading time and voiceover duration for reel scripts, Shorts and captions. Free, instant, private.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/word-counter.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Word Counter & Speaking Time", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/word-counter.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Count words and characters, and estimate reading time and voiceover duration for reel scripts, Shorts and captions. Free, instant, private."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many words is a 60-second voiceover?", "acceptedAnswer": {"@type": "Answer", "text": "About 140\u2013160 words at normal pace (150 wpm), or up to ~180 words at fast Shorts pace."}}, {"@type": "Question", "name": "What speaking speed does this use?", "acceptedAnswer": {"@type": "Answer", "text": "Slow/calm narration 130 wpm, normal voiceover 150 wpm, fast delivery 180 wpm, silent reading 200 wpm."}}, {"@type": "Question", "name": "Is my text uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Counting happens entirely in your browser; nothing is sent to a server."}}]}]}</script>
+</head>
+<body><header class="site"><div class="wrap">
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<nav class="main" aria-label="Main">
+<a href="../index.html">All Tools</a>
+<a href="../tools/caption-safe-zone-converter.html">Captions</a>
+<a href="../tools/copyright-risk-checker.html">Copyright</a>
+<a href="../tools/hashtag-generator.html">Hashtags</a>
+<a href="../about.html">About</a>
+</nav></div></header><main><div class="wrap">
+<h1 class="page">Word Counter & Speaking Time</h1>
+<p class="lede">Paste your script to see word count, character count, reading time and how long it takes to speak — essential for fitting a voiceover into a 30 or 60 second reel. Your text never leaves your browser.</p>
+<div class="tool-layout">
+<div><div class="tool">
+<label for="wcInput">Your script / caption text</label>
+<textarea id="wcInput" placeholder="Paste your script here…">Wait, do not scroll. The snowman outside my window just blinked, and nobody in my house built it.</textarea>
+<div id="wcResult"></div>
+</div></div>
+<aside class="side reveal"><h2>Script length guide</h2>
+<ul>
+<li><b>30s Short:</b> ~70–80 words</li>
+<li><b>60s Short:</b> ~140–160 words</li>
+<li><b>3 min video:</b> ~420–460 words</li>
+<li><b>10 min video:</b> ~1,400–1,600 words</li>
+</ul>
+<p>Normal voiceover pace is about 150 words per minute; fast Shorts delivery reaches ~180.</p></aside>
+</div>
+<!-- AdSense ad unit goes here after approval -->
+<div class="ad-slot" aria-hidden="true">Advertisement</div>
+<section class="content"><h2>How to use it</h2>
+<p>Paste the script as you will speak it, including dialogue. Check the <b>normal pace</b> duration against your target length, then trim or pad before recording — fixing length on paper is faster than re-recording. Character count also helps with caption and description limits.</p>
+<h2 style="margin-top:38px">Frequently asked questions</h2><details><summary>How many words is a 60-second voiceover?</summary><p>About 140–160 words at normal pace (150 wpm), or up to ~180 words at fast Shorts pace.</p></details><details><summary>What speaking speed does this use?</summary><p>Slow/calm narration 130 wpm, normal voiceover 150 wpm, fast delivery 180 wpm, silent reading 200 wpm.</p></details><details><summary>Is my text uploaded anywhere?</summary><p>No. Counting happens entirely in your browser; nothing is sent to a server.</p></details>
+<h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="caption-safe-zone-converter.html">Caption Safe-Zone Converter →</a><a href="copyright-risk-checker.html">Copyright Risk Checker →</a><a href="srt-time-shifter.html">SRT Time Shifter →</a><a href="hashtag-generator.html">Hashtag Generator →</a></div>
+</section>
+</div></main><footer class="site"><div class="wrap">
+<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
+</div></footer>
+<script src="../assets/tools.js"></script>
+<script src="../assets/site.js"></script><script>
+function calcWc(){
+  var r=DailyReelsTools.wordStats(document.getElementById('wcInput').value);
+  document.getElementById('wcResult').innerHTML=
+   '<div class="stats"><div class="stat"><b>'+r.words+'</b><span>words</span></div>'+
+   '<div class="stat"><b>'+r.chars+'</b><span>characters</span></div>'+
+   '<div class="stat"><b>'+r.charsNoSpaces+'</b><span>chars (no spaces)</span></div>'+
+   '<div class="stat"><b>'+r.sentences+'</b><span>sentences</span></div></div>'+
+   '<table><tr><th>Pace</th><th>Duration</th></tr>'+
+   '<tr><td>Calm narration (130 wpm)</td><td>'+r.speakingSlow+'</td></tr>'+
+   '<tr><td>Normal voiceover (150 wpm)</td><td>'+r.speakingNormal+'</td></tr>'+
+   '<tr><td>Fast Shorts pace (180 wpm)</td><td>'+r.speakingFast+'</td></tr>'+
+   '<tr><td>Silent reading (200 wpm)</td><td>'+r.readingTime+'</td></tr></table>';
+}
+document.getElementById('wcInput').addEventListener('input',calcWc);
+calcWc();
+</script>
+</body>
+</html>

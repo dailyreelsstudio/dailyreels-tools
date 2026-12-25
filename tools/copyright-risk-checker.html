@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Copyright Risk Checker for Reels & Shorts — DailyReels Studio</title>
+  <meta name="description" content="Estimate copyright risk for your reel, short, or video before publishing. Free browser-based checker for music, clips, and images with attribution generator.">
+  <link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/copyright-risk-checker.html">
+  <meta property="og:title" content="Free Copyright Risk Checker for Reels & Shorts — DailyReels Studio">
+  <meta property="og:description" content="Estimate copyright risk for your reel, short, or video before publishing. Free browser-based tool for creators.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/copyright-risk-checker.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Copyright Risk Checker",
+        "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/copyright-risk-checker.html",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "All",
+        "browser": "Requires JavaScript",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free browser-based tool to estimate copyright risk for creators using music, video clips, and images in Reels and Shorts."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "A YouTube video says 'no copyright music' — can I trust it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, title claims or descriptions saying 'no copyright music' are not legal proof or a valid licence. Rights holders or Content ID can still issue claims."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use Instagram trending audio on YouTube?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, Instagram trending audio licences stay inside Instagram and do not transfer to YouTube, TikTok, ads, or paid client work."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is AI-generated music/image safe?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Check the specific AI tool's commercial-use terms, ensure it does not imitate a real artist's voice or likeness, and enable platform AI disclosure."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What changes for paid client work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Paid client work requires a clear commercial licence. Free or personal-use permissions often exclude commercial or promotional work."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is CC-BY and what credit do I give?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CC-BY means free to use provided you give attribution to the author. You can use our built-in attribution generator to format the required credit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can this checker guarantee I won't get a claim?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No — only the rights owner or a court can decide copyright infringement. This checker estimates risk based on your inputs to help you make safer publishing choices."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+      <nav class="main">
+        <a href="../index.html">All Tools</a>
+        <a href="caption-safe-zone-converter.html">Caption Converter</a>
+        <a href="hashtag-generator.html">Hashtags</a>
+        <a href="../about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 class="page">Copyright Risk Checker — Can I Use This in My Reel?</h1>
+    <p class="lede">No website can guarantee something is copyright-free. This checker estimates risk from your source, licence, and intended use, and tells you what to do next. Everything runs 100% in your browser — nothing is uploaded.</p>
+
+    <div class="tool">
+      <div class="row">
+        <div>
+          <label for="contentType">Content Type</label>
+          <select id="contentType">
+            <option value="music">Music / Audio Track</option>
+            <option value="video-clip">Video Clip / Footage</option>
+            <option value="image">Image / Graphic</option>
+            <option value="text-script">Text Script / Article</option>
+          </select>
+        </div>
+        <div>
+          <label for="contentSource">Source / Origin</label>
+          <select id="contentSource">
+            <option value="own">Own recording / creation</option>
+            <option value="youtube-audio-library">YouTube Audio Library</option>
+            <option value="pixabay-pexels">Pixabay or Pexels</option>
+            <option value="instagram-trending">Instagram trending audio</option>
+            <option value="downloaded">Downloaded from YouTube or Google</option>
+            <option value="ai-generated">AI-generated content</option>
+            <option value="bought-license">Bought licence</option>
+            <option value="unknown">Unknown source</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="contentLicense">Licence Type</label>
+          <select id="contentLicense">
+            <option value="cc0">CC0 (Public Domain)</option>
+            <option value="cc-by">CC-BY (Creative Commons Attribution)</option>
+            <option value="royalty-free">Royalty-free</option>
+            <option value="editorial">Editorial only</option>
+            <option value="none">None shown / All rights reserved</option>
+            <option value="unknown" selected>Unknown licence</option>
+          </select>
+        </div>
+        <div>
+          <label for="targetPlatform">Publishing Platform</label>
+          <select id="targetPlatform">
+            <option value="youtube">YouTube Shorts</option>
+            <option value="instagram">Instagram Reels</option>
+            <option value="tiktok">TikTok</option>
+            <option value="client">Paid client work / Brand ad</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="isCommercial">Commercial / Promotional Use?</label>
+          <select id="isCommercial">
+            <option value="no" selected>No (Personal / organic)</option>
+            <option value="yes">Yes (Monetized / ads / brand deal)</option>
+          </select>
+        </div>
+        <div>
+          <label for="hasAttribution">Attribution Given?</label>
+          <select id="hasAttribution">
+            <option value="no" selected>No / Not yet</option>
+            <option value="yes">Yes (In description / caption)</option>
+          </select>
+        </div>
+      </div>
+
+      <details style="margin-top:16px;">
+        <summary>Optional: Attribution Generator Details (for CC-BY / licensed content)</summary>
+        <div style="margin-top:10px;">
+          <label for="attrTitle">Title / Track Name</label>
+          <input type="text" id="attrTitle" placeholder="e.g. Sunset Lo-Fi Beat">
+
+          <label for="attrAuthor">Author / Creator Name</label>
+          <input type="text" id="attrAuthor" placeholder="e.g. Jane Doe">
+
+          <label for="attrUrl">Source URL / Link</label>
+          <input type="text" id="attrUrl" placeholder="e.g. https://pixabay.com/music/...">
+        </div>
+      </details>
+
+      <button class="btn" id="checkBtn">Check copyright risk</button>
+
+      <div id="resultsArea" style="margin-top:20px; display:none;">
+        <div class="stats">
+          <div class="stat">
+            <b id="riskLevelText">-</b>
+            <span>Risk Level</span>
+          </div>
+          <div class="stat">
+            <b id="riskScoreNum">-</b>
+            <span>Risk Score (0–100)</span>
+          </div>
+        </div>
+
+        <div id="msgBox" class="msg"></div>
+
+        <h3 style="margin-top:20px; font-size:1.1rem;">Why this risk score:</h3>
+        <ul id="reasonsList" style="margin:8px 0 16px 20px; color:var(--muted);"></ul>
+
+        <h3 style="margin-top:20px; font-size:1.1rem;">What to do next:</h3>
+        <ul id="actionsList" style="margin:8px 0 16px 20px; color:var(--muted);"></ul>
+
+        <div id="attrContainer" style="display:none; margin-top:20px;">
+          <label>Generated Attribution (copy into description):</label>
+          <div class="out" id="attrOutput"></div>
+          <button class="btn small secondary" id="copyAttrBtn" style="margin-top:10px;">Copy attribution</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AdSense ad unit goes here after approval -->
+    <div class="ad-slot">Advertisement</div>
+
+    <section class="content">
+      <h2>How to use this copyright risk checker</h2>
+      <ol style="margin:10px 0 20px 20px; color:#d6deeb;">
+        <li>Select the type of content you plan to include (music, video clip, image, or text).</li>
+        <li>Choose where you obtained the file and what licence is attached to it.</li>
+        <li>Specify your publishing platform and whether the video involves commercial or client use.</li>
+        <li>Review your risk score, reasons, and actionable next steps before publishing.</li>
+      </ol>
+
+      <h2>Where to get genuinely free music, video and images</h2>
+      <p>Avoid mystery downloads and copyright strikes by sourcing your assets from trusted, verified free libraries:</p>
+      <ul style="margin:10px 0 20px 20px; color:#d6deeb;">
+        <li><a href="https://www.youtube.com/audiolibrary" target="_blank" rel="noopener">YouTube Audio Library</a> — Free music and sound effects officially cleared for YouTube creators.</li>
+        <li><a href="https://pixabay.com/music/" target="_blank" rel="noopener">Pixabay Music</a> — Royalty-free music tracks for videos, podcasts, and social media.</li>
+        <li><a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a> — Free stock photos and high-quality HD/4K video footage for creators.</li>
+        <li><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> — Freely usable media files, historical archives, and public domain images.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+
+      <details>
+        <summary>A YouTube video says "no copyright music" — can I trust it?</summary>
+        <p>No, title claims or descriptions saying "no copyright music" are not legal proof or a valid licence. Rights holders or automated Content ID systems can still issue copyright strikes or claims.</p>
+      </details>
+
+      <details>
+        <summary>Can I use Instagram trending audio on YouTube?</summary>
+        <p>No, Instagram trending audio licences stay inside Instagram and do not transfer to YouTube, TikTok, ads, or paid client work. Reusing them elsewhere risks content blocking or claims.</p>
+      </details>
+
+      <details>
+        <summary>Is AI-generated music/image safe?</summary>
+        <p>Always check the specific AI tool's commercial-use terms (free tiers often restrict monetization), ensure it does not imitate a real artist's voice or likeness, and enable platform AI disclosure tags.</p>
+      </details>
+
+      <details>
+        <summary>What changes for paid client work?</summary>
+        <p>Paid client work and brand ads require a formal commercial licence. Free or personal-use permissions almost always exclude commercial, promotional, or client projects.</p>
+      </details>
+
+      <details>
+        <summary>What is CC-BY and what credit do I give?</summary>
+        <p>CC-BY (Creative Commons Attribution) means the work is free to use provided you credit the creator. Use our built-in attribution generator above to format the required credit for your caption.</p>
+      </details>
+
+      <details>
+        <summary>Can this checker guarantee I won't get a claim?</summary>
+        <p>No website or tool can guarantee immunity from claims — only the copyright owner or a court decides. This checker estimates risk based on your inputs to help you make safer publishing decisions.</p>
+      </details>
+
+      <h2 style="margin-top:34px;">Related Creator Tools</h2>
+      <div class="related">
+        <a href="caption-safe-zone-converter.html">Caption Safe Zone Converter</a>
+        <a href="hashtag-generator.html">Hashtag Generator</a>
+        <a href="youtube-title-checker.html">YouTube Title Checker</a>
+        <a href="reel-hook-generator.html">Reel Hook Generator</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>© 2026 DailyReels Studio — free tools for creators.</span>
+      <span>
+        <a href="../about.html">About</a> ·
+        <a href="../privacy.html">Privacy</a> ·
+        <a href="../contact.html">Contact</a> ·
+        <a href="../terms.html">Terms</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../assets/tools.js"></script>
+  <script src="../assets/site.js"></script>
+  <script>
+    document.getElementById("checkBtn").addEventListener("click", function() {
+      var type = document.getElementById("contentType").value;
+      var source = document.getElementById("contentSource").value;
+      var license = document.getElementById("contentLicense").value;
+      var platform = document.getElementById("targetPlatform").value;
+      var commercial = document.getElementById("isCommercial").value === "yes";
+      var attribution = document.getElementById("hasAttribution").value === "yes";
+      var title = document.getElementById("attrTitle").value;
+      var author = document.getElementById("attrAuthor").value;
+      var url = document.getElementById("attrUrl").value;
+
+      var res = DailyReelsTools.checkCopyright({
+        type: type,
+        source: source,
+        license: license,
+        commercial: commercial,
+        attribution: attribution,
+        platform: platform,
+        title: title,
+        author: author,
+        url: url
+      });
+
+      var resultsArea = document.getElementById("resultsArea");
+      resultsArea.style.display = "block";
+
+      var riskLevelText = document.getElementById("riskLevelText");
+      var riskScoreNum = document.getElementById("riskScoreNum");
+      var msgBox = document.getElementById("msgBox");
+      var reasonsList = document.getElementById("reasonsList");
+      var actionsList = document.getElementById("actionsList");
+      var attrContainer = document.getElementById("attrContainer");
+      var attrOutput = document.getElementById("attrOutput");
+
+      riskLevelText.textContent = res.level;
+      riskScoreNum.textContent = res.score;
+
+      msgBox.className = "msg " + (res.level === "Low" ? "ok" : res.level === "Medium" ? "warn" : "bad");
+      msgBox.textContent = res.level === "Low" ? "Low copyright risk detected based on your inputs." :
+                           res.level === "Medium" ? "Moderate copyright risk. Review the action steps below before publishing." :
+                           "High copyright risk! Substantial chance of claims or removal.";
+
+      reasonsList.innerHTML = res.reasons.map(function(r) {
+        return "<li>" + DRT.esc(r) + "</li>";
+      }).join("");
+
+      actionsList.innerHTML = res.actions.map(function(a) {
+        return "<li>" + DRT.esc(a) + "</li>";
+      }).join("");
+
+      if (res.attribution) {
+        attrContainer.style.display = "block";
+        attrOutput.textContent = res.attribution;
+      } else {
+        attrContainer.style.display = "none";
+      }
+
+      resultsArea.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("copyAttrBtn").addEventListener("click", function() {
+      var text = document.getElementById("attrOutput").textContent;
+      DRT.copy(text, this);
+    });
+  </script>
+</body>
+</html>

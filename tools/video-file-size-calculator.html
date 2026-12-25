@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Video File Size Calculator — MB from Bitrate &amp; Duration | DailyReels Tools</title>
+<meta name="description" content="Estimate video file size in MB/GB from duration and bitrate, with upload-time estimates. Presets for 720p, 1080p and 4K reels and YouTube.">
+<link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/video-file-size-calculator.html">
+<meta property="og:title" content="Free Video File Size Calculator — MB from Bitrate &amp; Duration | DailyReels Tools">
+<meta property="og:description" content="Estimate video file size in MB/GB from duration and bitrate, with upload-time estimates. Presets for 720p, 1080p and 4K reels and YouTube.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/video-file-size-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Video File Size Calculator", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/video-file-size-calculator.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Estimate video file size in MB/GB from duration and bitrate, with upload-time estimates. Presets for 720p, 1080p and 4K reels and YouTube."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How big is a 1-minute 1080p reel?", "acceptedAnswer": {"@type": "Answer", "text": "At 8 Mbps video + 128 kbps audio, about 61 MB. Platforms recompress it after upload, but your export should stay high quality."}}, {"@type": "Question", "name": "What bitrate should I export for Instagram Reels?", "acceptedAnswer": {"@type": "Answer", "text": "Around 8\u201312 Mbps at 1080\u00d71920, H.264, 30 fps is a good balance. Sending the file as a document avoids extra compression when sharing with clients."}}, {"@type": "Question", "name": "Why is my upload taking so long?", "acceptedAnswer": {"@type": "Answer", "text": "Upload speed is usually far lower than download speed. The calculator shows upload time at 10/25/50/100 Mbps so you can plan."}}]}]}</script>
+</head>
+<body><header class="site"><div class="wrap">
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<nav class="main" aria-label="Main">
+<a href="../index.html">All Tools</a>
+<a href="../tools/caption-safe-zone-converter.html">Captions</a>
+<a href="../tools/copyright-risk-checker.html">Copyright</a>
+<a href="../tools/hashtag-generator.html">Hashtags</a>
+<a href="../about.html">About</a>
+</nav></div></header><main><div class="wrap">
+<h1 class="page">Video File Size Calculator</h1>
+<p class="lede">Know your file size before you export or upload. Enter duration and bitrate (or pick a preset) to estimate MB/GB and how long the upload will take on common connection speeds.</p>
+<div class="tool-layout">
+<div><div class="tool">
+<div class="row">
+<div><label for="fsPreset">Preset</label>
+<select id="fsPreset">
+<option value="8">1080p Reel / Short (~8 Mbps)</option>
+<option value="12">1080p YouTube (~12 Mbps)</option>
+<option value="5">720p (~5 Mbps)</option>
+<option value="35">4K YouTube (~35 Mbps)</option>
+<option value="2.5">WhatsApp-friendly (~2.5 Mbps)</option>
+<option value="custom">Custom bitrate</option>
+</select></div>
+<div><label for="fsMinutes">Duration (minutes)</label><input type="number" id="fsMinutes" value="1" min="0" step="0.1"></div>
+<div><label for="fsSeconds">+ seconds</label><input type="number" id="fsSeconds" value="0" min="0" max="59"></div>
+<div><label for="fsBitrate">Video bitrate (Mbps)</label><input type="number" id="fsBitrate" value="8" min="0.1" step="0.1"></div>
+<div><label for="fsAudio">Audio (kbps)</label><input type="number" id="fsAudio" value="128" min="0" step="1"></div>
+</div>
+<button class="btn" id="fsBtn" type="button">Calculate size</button>
+<div id="fsResult"></div>
+</div></div>
+<aside class="side reveal"><h2>Bitrate cheat sheet</h2>
+<ul>
+<li><b>720p:</b> ~5 Mbps</li>
+<li><b>1080p vertical:</b> ~8 Mbps</li>
+<li><b>1080p YouTube:</b> ~12 Mbps</li>
+<li><b>4K:</b> ~35 Mbps</li>
+</ul>
+<p>Higher bitrate = bigger file and cleaner motion. For fast-cut reels, do not go below ~8 Mbps at 1080p or text will look crunchy after platform compression.</p></aside>
+</div>
+<!-- AdSense ad unit goes here after approval -->
+<div class="ad-slot" aria-hidden="true">Advertisement</div>
+<section class="content"><h2>How the estimate works</h2>
+<p>File size ≈ (video bitrate + audio bitrate) × duration ÷ 8. Real exports vary a little with variable-bitrate encoding, but this is accurate enough to plan uploads, WhatsApp sends (16 MB limit for video as media) and client deliveries.</p>
+<h2 style="margin-top:38px">Frequently asked questions</h2><details><summary>How big is a 1-minute 1080p reel?</summary><p>At 8 Mbps video + 128 kbps audio, about 61 MB. Platforms recompress it after upload, but your export should stay high quality.</p></details><details><summary>What bitrate should I export for Instagram Reels?</summary><p>Around 8–12 Mbps at 1080×1920, H.264, 30 fps is a good balance. Sending the file as a document avoids extra compression when sharing with clients.</p></details><details><summary>Why is my upload taking so long?</summary><p>Upload speed is usually far lower than download speed. The calculator shows upload time at 10/25/50/100 Mbps so you can plan.</p></details>
+<h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="word-counter.html">Word Counter & Speaking Time →</a><a href="caption-safe-zone-converter.html">Caption Safe-Zone Converter →</a><a href="copyright-risk-checker.html">Copyright Risk Checker →</a><a href="srt-time-shifter.html">SRT Time Shifter →</a></div>
+</section>
+</div></main><footer class="site"><div class="wrap">
+<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
+</div></footer>
+<script src="../assets/tools.js"></script>
+<script src="../assets/site.js"></script><script>
+var fsPreset=document.getElementById('fsPreset');
+fsPreset.addEventListener('change',function(){
+  if(fsPreset.value!=='custom') document.getElementById('fsBitrate').value=fsPreset.value;
+});
+function calcFs(){
+  var dur=(+document.getElementById('fsMinutes').value||0)*60+(+document.getElementById('fsSeconds').value||0);
+  var r=DailyReelsTools.fileSize(dur,+document.getElementById('fsBitrate').value||0,+document.getElementById('fsAudio').value||0);
+  document.getElementById('fsResult').innerHTML=
+   '<div class="stats"><div class="stat"><b>'+r.mb+' MB</b><span>estimated size</span></div>'+
+   '<div class="stat"><b>'+r.gb+' GB</b><span>in gigabytes</span></div>'+
+   '<div class="stat"><b>'+r.totalMbps+'</b><span>total Mbps</span></div></div>'+
+   '<table><tr><th>Upload speed</th><th>Time</th></tr>'+
+   '<tr><td>10 Mbps</td><td>'+r.upload10+'</td></tr><tr><td>25 Mbps</td><td>'+r.upload25+'</td></tr>'+
+   '<tr><td>50 Mbps</td><td>'+r.upload50+'</td></tr><tr><td>100 Mbps</td><td>'+r.upload100+'</td></tr></table>';
+}
+document.getElementById('fsBtn').addEventListener('click',calcFs);
+calcFs();
+</script>
+</body>
+</html>
