@@ -127,3 +127,8 @@ footer.site a{color:var(--muted);margin-right:14px}footer.site a:hover{color:var
 .tool-search input{width:100%;padding:14px 18px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.18));background:rgba(255,255,255,.06);color:inherit;font:inherit}
 .tool-search input:focus{outline:2px solid #e50914;outline-offset:2px}
 #toolSearchNone{text-align:center;opacity:.75;margin-top:14px}
+
+nav.main .tool-search{width:200px;max-width:60vw;margin:0}
+nav.main .tool-search label{display:none}
+nav.main .tool-search input{padding:8px 14px;font-size:.92rem}
+@media(max-width:560px){nav.main .tool-search{width:100%;max-width:none;margin-top:6px}}
