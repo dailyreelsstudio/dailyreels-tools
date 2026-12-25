@@ -29,8 +29,8 @@ input[type=text]{background:#0b0b24;color:#fff;border:1px solid #ffffff3a;border
 #board div{display:flex;justify-content:space-between;gap:14px;padding:2px 0}
 #feed{position:absolute;left:12px;top:64px;font-size:13px}.feeditem{background:#0008;border-radius:10px;padding:6px 10px;margin:5px 0;animation:fade 4s forwards}
 @keyframes fade{70%{opacity:1}100%{opacity:0}}
-#minimap{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:14px;border:1px solid #ffffff44;background:#050510cc}
-#joy{position:absolute;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;pointer-events:auto}
+#minimap{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:14px;border:2px solid #33415555;background:#f8fafc;box-shadow:0 8px 24px #0f172a33}
+#joy{position:absolute;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#0f172a14;border:2px solid #0f172a33;pointer-events:auto}
 #stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#fff,#94a3b8);box-shadow:0 8px 24px #000}
 #boost{position:absolute;right:146px;bottom:calc(34px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;pointer-events:auto;background:linear-gradient(145deg,#f59e0b,#e50914);font-size:14px}
 #pauseBtn{pointer-events:auto}
@@ -67,7 +67,7 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 .small{font-size:12px;color:#a5b4fc;text-align:center;margin-top:12px}
 #banner{margin-top:14px;background:linear-gradient(90deg,#1e1b4b,#3b0764);border:1px dashed #a78bfa;border-radius:12px;padding:10px;text-align:center;font-weight:800;color:#ddd6fe}
 .maplist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.maplist button{padding:9px 13px;font-size:14px}.maplist button.sel{outline:3px solid #38bdf8}
-#mapPreview{width:min(340px,86vw);height:min(340px,86vw);display:block;margin:8px auto;background:#0b0b24;border-radius:16px;border:1px solid #ffffff2a}
+#mapPreview{width:min(340px,86vw);height:min(340px,86vw);display:block;margin:8px auto;background:#e0f2fe;border-radius:16px;border:1px solid #ffffff2a}
 #adOverlay{position:fixed;inset:0;background:#000e;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .adbox{width:min(520px,100%);background:#111827;border:2px solid #f59e0b;border-radius:20px;padding:26px;text-align:center}
 .adbar{height:10px;background:#ffffff22;border-radius:99px;overflow:hidden;margin:16px 0}.adbar i{display:block;height:100%;background:#f59e0b;width:0}
@@ -672,14 +672,14 @@ function trailPath(pts){const path=new Path2D();if(!pts.length)return path;
  for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
   path.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}
  return path}
-function draw(){ctx.fillStyle="#070812";ctx.fillRect(0,0,W,H);const me=players[0];if(!me)return;
+function draw(){ctx.fillStyle="#dbeafe";ctx.fillRect(0,0,W,H);const me=players[0];if(!me)return;
  const camX=me.x*CELL-W/2+(shake?rnd(-shake,shake):0),camY=me.y*CELL-H/2+(shake?rnd(-shake,shake):0);shake*=.88;
  const x0=clamp(Math.floor(camX/CELL),0,G-1),x1=clamp(Math.ceil((camX+W)/CELL),0,G-1),y0=clamp(Math.floor(camY/CELL),0,G-1),y1=clamp(Math.ceil((camY+H)/CELL),0,G-1);
  // floor: real map outline is the play area
  const polyPath=poly=>{ctx.beginPath();poly.forEach((pt,i)=>{const X=pt[0]/100*G*CELL-camX,Y=pt[1]/100*G*CELL-camY;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath()};
- if(currentMap.poly){polyPath(currentMap.poly);ctx.fillStyle="#10102e";ctx.fill();ctx.save();polyPath(currentMap.poly);ctx.clip()}
- else{ctx.fillStyle="#0d0d26";ctx.fillRect(-camX,-camY,G*CELL,G*CELL)}
- ctx.strokeStyle="#ffffff0a";ctx.lineWidth=1;ctx.beginPath();
+ if(currentMap.poly){polyPath(currentMap.poly);ctx.fillStyle="#ffffff";ctx.fill();ctx.save();polyPath(currentMap.poly);ctx.clip()}
+ else{ctx.fillStyle="#ffffff";ctx.fillRect(-camX,-camY,G*CELL,G*CELL)}
+ ctx.strokeStyle="#0f172a14";ctx.lineWidth=1;ctx.beginPath();
  for(let x=x0-(x0%4);x<=x1;x+=4){ctx.moveTo(x*CELL-camX,Math.max(0,-camY));ctx.lineTo(x*CELL-camX,Math.min(H,G*CELL-camY))}
  for(let y=y0-(y0%4);y<=y1;y+=4){ctx.moveTo(Math.max(0,-camX),y*CELL-camY);ctx.lineTo(Math.min(W,G*CELL-camX),y*CELL-camY)}ctx.stroke();
  // territory: cached smooth contour paths (curved borders, no visible cells)
@@ -687,18 +687,18 @@ function draw(){ctx.fillStyle="#070812";ctx.fillRect(0,0,W,H);const me=players[0
  ctx.save();ctx.translate(-camX,-camY);ctx.lineJoin="round";ctx.lineCap="round";
  for(const id in terrPaths){const t=terrPaths[id];
   if(t.maxX<camX-20||t.minX>camX+W+20||t.maxY<camY-20||t.minY>camY+H+20)continue; // viewport culling
-  ctx.fillStyle=t.col+"66";ctx.fill(t.path,"evenodd");
-  ctx.strokeStyle=t.col+"3d";ctx.lineWidth=9;ctx.stroke(t.path);
+  ctx.fillStyle=t.col+"b3";ctx.fill(t.path,"evenodd");
+  ctx.strokeStyle=t.col+"55";ctx.lineWidth=9;ctx.stroke(t.path);
   ctx.strokeStyle=t.col;ctx.globalAlpha=.92;ctx.lineWidth=3.2;ctx.stroke(t.path);ctx.globalAlpha=1}
  ctx.restore()
  // state borders + names, city dots (country maps)
  if(currentMap.states){ctx.lineWidth=1.4;ctx.font="700 12px system-ui";ctx.textAlign="center";
-  for(const st of currentMap.states){if(!st.poly)continue;polyPath(st.poly);ctx.strokeStyle="#ffffff38";ctx.stroke();
+  for(const st of currentMap.states){if(!st.poly)continue;polyPath(st.poly);ctx.strokeStyle="#33415555";ctx.stroke();
    let cx=0,cy=0;st.poly.forEach(pt=>{cx+=pt[0];cy+=pt[1]});cx/=st.poly.length;cy/=st.poly.length;
-   const X=cx/100*G*CELL-camX,Y=cy/100*G*CELL-camY;if(X>-60&&Y>-20&&X<W+60&&Y<H+20){ctx.fillStyle="#ffffffb8";ctx.fillText(st.name,X,Y)}}}
+   const X=cx/100*G*CELL-camX,Y=cy/100*G*CELL-camY;if(X>-60&&Y>-20&&X<W+60&&Y<H+20){ctx.fillStyle="#334155cc";ctx.shadowColor="#ffffff";ctx.shadowBlur=4;ctx.fillText(st.name,X,Y);ctx.shadowBlur=0}}}
  if(currentMap.cities){ctx.font="700 11px system-ui";ctx.textAlign="center";
   for(const c of currentMap.cities){const X=c.at[0]/100*G*CELL-camX,Y=c.at[1]/100*G*CELL-camY;if(X<-60||Y<-20||X>W+60||Y>H+20)continue;
-   ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(X,Y,3.4,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(c.name,X,Y-8)}}
+   ctx.fillStyle="#f59e0b";ctx.strokeStyle="#92400e";ctx.beginPath();ctx.arc(X,Y,3.4,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="#1e293b";ctx.shadowColor="#ffffff";ctx.shadowBlur=4;ctx.fillText(c.name,X,Y-8);ctx.shadowBlur=0}}
  // trails as smooth glowing ribbons
  for(const p of players){if(!p.alive||!p.trailCells.length)continue;
   const pts=(p.pathPts&&p.pathPts.length>1?p.pathPts.map(pt=>[pt[0]*CELL-camX,pt[1]*CELL-camY])
@@ -707,7 +707,7 @@ function draw(){ctx.fillStyle="#070812";ctx.fillRect(0,0,W,H);const me=players[0
   const tp=trailPath(pts);ctx.lineJoin="round";ctx.lineCap="round";
   ctx.strokeStyle=p.color;ctx.globalAlpha=.34;ctx.lineWidth=CELL*.96;ctx.stroke(tp);ctx.globalAlpha=1;
   ctx.shadowColor=p.color;ctx.shadowBlur=save.fx?0:12;ctx.lineWidth=CELL*.72;ctx.stroke(tp);ctx.shadowBlur=0;
-  ctx.strokeStyle="#ffffff";ctx.globalAlpha=.55;ctx.lineWidth=CELL*.24;ctx.stroke(tp);ctx.globalAlpha=1}
+  ctx.strokeStyle="#ffffff";ctx.globalAlpha=.38;ctx.lineWidth=CELL*.24;ctx.stroke(tp);ctx.globalAlpha=1}
  if(currentMap.poly)ctx.restore();
  ctx.strokeStyle="#e50914";ctx.lineWidth=4;if(currentMap.poly){ctx.beginPath();currentMap.poly.forEach((pt,i)=>{const X=pt[0]/100*G*CELL-camX,Y=pt[1]/100*G*CELL-camY;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath();ctx.stroke()}else ctx.strokeRect(-camX,-camY,G*CELL,G*CELL);
  if(mode.id==="br"){ctx.strokeStyle="#f43f5e";ctx.lineWidth=5;ctx.beginPath();ctx.arc(G/2*CELL-camX,G/2*CELL-camY,G/2*CELL*shrink,0,7);ctx.stroke()}
@@ -718,20 +718,20 @@ function draw(){ctx.fillStyle="#070812";ctx.fillRect(0,0,W,H);const me=players[0
   else if(pt.shape==="spark"){ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-4,py-5);ctx.lineTo(px+1,py);ctx.lineTo(px-1,py);ctx.lineTo(px+4,py+5);ctx.stroke()}
   else{ctx.beginPath();ctx.arc(px,py,pt.shape==="ember"?3.2:4,0,7);ctx.fill()}}ctx.globalAlpha=1;
  for(const p of players){if(!p.alive)continue;const sx=p.x*CELL-camX,sy=p.y*CELL-camY;if(sx<-70||sy<-80||sx>W+70||sy>H+80)continue;
-  ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(sx,sy+30,20,7,0,0,7);ctx.fill();
+  ctx.fillStyle="#0f172a2e";ctx.beginPath();ctx.ellipse(sx,sy+30,20,7,0,0,7);ctx.fill();
   const celeb=elapsed-(p.celebrateAt??-9);
   drawCharacter(ctx,sx,sy,.92,p.skin,p.angle,elapsed+(p.animPhase||0),p.color,
    celeb<.9?{state:"celebrate",phase:celeb/.9,outfit:p.clothes,lean:clamp((p.angVel||0)*.05,-.3,.3)}
    :{state:p.boost?"boost":"run",outfit:p.clothes,lean:clamp((p.angVel||0)*.06,-.35,.35)}); // turning lean from angular velocity
-  ctx.font="800 13px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=5;
+  ctx.font="800 13px system-ui";ctx.textAlign="center";ctx.fillStyle="#0f172a";ctx.shadowColor="#ffffff";ctx.shadowBlur=5;
   ctx.fillText(p.name,sx,sy-52);ctx.shadowBlur=0}
  for(const d of deathFx){const k=(elapsed-d.start)/1;if(k<0||k>1)continue; // elimination dissolve
   drawCharacter(ctx,d.x*CELL-camX,d.y*CELL-camY,.92,d.skin,d.angle,elapsed+d.phase,d.color,{state:"death",phase:k,outfit:d.clothes})}
  // minimap
- const mm=$("minimap").getContext("2d");mm.fillStyle="#050510";mm.fillRect(0,0,118,118);
- for(let y=0;y<G;y+=2)for(let x=0;x<G;x+=2){const i=idx(x,y);if(!mask[i])continue;mm.fillStyle="#1e1e42";mm.fillRect(x/G*118,y/G*118,2,2);
+ const mm=$("minimap").getContext("2d");mm.fillStyle="#e2e8f0";mm.fillRect(0,0,118,118);
+ for(let y=0;y<G;y+=2)for(let x=0;x<G;x+=2){const i=idx(x,y);if(!mask[i])continue;mm.fillStyle="#ffffff";mm.fillRect(x/G*118,y/G*118,2,2);
   const o=owner[i];if(o&&colorById[o]){mm.fillStyle=colorById[o];mm.fillRect(x/G*118,y/G*118,3,3)}}
- players.forEach(p=>{if(p.alive){mm.fillStyle=p.isBot?"#fff":"#fde047";mm.beginPath();mm.arc(p.x/G*118,p.y/G*118,p.isBot?2:3.4,0,7);mm.fill()}})}
+ players.forEach(p=>{if(p.alive){mm.fillStyle=p.isBot?"#0f172a":"#e50914";mm.beginPath();mm.arc(p.x/G*118,p.y/G*118,p.isBot?2:3.4,0,7);mm.fill()}})}
 let hudT=0;function updateHud(dt){hudT-=dt;if(hudT>0)return;hudT=.25;const r=ranked(),me=players[0],rank=r.findIndex(x=>x.p===me)+1,pct=r.find(x=>x.p===me).cells/playableCount*100;
  $("pct").textContent=pct.toFixed(1)+"% land";$("rank").textContent="#"+rank+" • "+players.filter(p=>p.alive).length+" alive";
  $("timer").textContent=mode.time?Math.floor(Math.max(0,timeLeft)/60)+":"+String(Math.floor(Math.max(0,timeLeft)%60)).padStart(2,"0"):"∞";
@@ -813,16 +813,16 @@ function selectedMap(){if(selCity)return{label:selCity.name+", "+selCountry.name
   return{label:selState.name+", "+selCountry.name,poly:selState.arena,states:null,cities}}
  if(selCountry)return{label:selCountry.name,poly:selCountry.poly,states:selCountry.states,cities:selCountry.states.flatMap(st=>st.cities||[])};
  return{label:"Classic Arena",poly:null,states:null,cities:null}}
-function drawPreview(){const c=$("mapPreview"),x=c.getContext("2d");x.fillStyle="#0b0b24";x.fillRect(0,0,340,340);
+function drawPreview(){const c=$("mapPreview"),x=c.getContext("2d");x.fillStyle="#e0f2fe";x.fillRect(0,0,340,340);
  const m=selectedMap(),poly=m.poly||[[4,4],[96,4],[96,96],[4,96]];
  const path=pp=>{x.beginPath();pp.forEach((pt,i)=>i?x.lineTo(pt[0]/100*340,pt[1]/100*340):x.moveTo(pt[0]/100*340,pt[1]/100*340));x.closePath()};
- path(poly);x.fillStyle="#1e1b4b";x.fill();x.strokeStyle="#e50914";x.lineWidth=3;x.stroke();
- if(m.states){x.lineWidth=1;x.strokeStyle="#ffffff55";x.font="700 10px system-ui";x.textAlign="center";
+ path(poly);x.fillStyle="#ffffff";x.fill();x.strokeStyle="#e50914";x.lineWidth=3;x.stroke();
+ if(m.states){x.lineWidth=1;x.strokeStyle="#33415566";x.font="700 10px system-ui";x.textAlign="center";
   for(const st of m.states){path(st.poly);x.stroke();let cx=0,cy=0;st.poly.forEach(pt=>{cx+=pt[0];cy+=pt[1]});
-   x.fillStyle="#fff";x.fillText(st.name,cx/st.poly.length/100*340,cy/st.poly.length/100*340)}}
+   x.fillStyle="#334155";x.fillText(st.name,cx/st.poly.length/100*340,cy/st.poly.length/100*340)}}
  if(m.cities){x.font="700 10px system-ui";x.textAlign="center";for(const ct of m.cities){
-  x.fillStyle="#fde047";x.beginPath();x.arc(ct.at[0]/100*340,ct.at[1]/100*340,3,0,7);x.fill();
-  x.fillStyle="#fff";x.fillText(ct.name,ct.at[0]/100*340,ct.at[1]/100*340-7)}}
+  x.fillStyle="#f59e0b";x.beginPath();x.arc(ct.at[0]/100*340,ct.at[1]/100*340,3,0,7);x.fill();
+  x.fillStyle="#1e293b";x.fillText(ct.name,ct.at[0]/100*340,ct.at[1]/100*340-7)}}
  $("mapSelLabel").textContent=m.label}
 function renderMaps(){const q=($("mapSearch").value||"").toLowerCase();
  const match=n=>!q||n.toLowerCase().includes(q);
