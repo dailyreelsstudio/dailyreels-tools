@@ -121,3 +121,9 @@ footer.site a{color:var(--muted);margin-right:14px}footer.site a:hover{color:var
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}
 }
+
+.tool-search{max-width:640px;margin:26px auto 6px;text-align:left}
+.tool-search label{display:block;font-weight:650;margin-bottom:8px}
+.tool-search input{width:100%;padding:14px 18px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.18));background:rgba(255,255,255,.06);color:inherit;font:inherit}
+.tool-search input:focus{outline:2px solid #e50914;outline-offset:2px}
+#toolSearchNone{text-align:center;opacity:.75;margin-top:14px}
