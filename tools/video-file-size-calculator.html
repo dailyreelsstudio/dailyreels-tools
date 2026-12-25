@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Video File Size Calculator — MB from Bitrate &amp; Duration | DailyReels Tools</title>
+<title>Free Video File Size Calculator — MB from Bitrate &amp; Duration | Nightmare Tools</title>
 <meta name="description" content="Estimate video file size in MB/GB from duration and bitrate, with upload-time estimates. Presets for 720p, 1080p and 4K reels and YouTube.">
 <link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/video-file-size-calculator.html">
-<meta property="og:title" content="Free Video File Size Calculator — MB from Bitrate &amp; Duration | DailyReels Tools">
+<meta property="og:title" content="Free Video File Size Calculator — MB from Bitrate &amp; Duration | Nightmare Tools">
 <meta property="og:description" content="Estimate video file size in MB/GB from duration and bitrate, with upload-time estimates. Presets for 720p, 1080p and 4K reels and YouTube.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/video-file-size-calculator.html">
@@ -15,7 +15,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Video File Size Calculator", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/video-file-size-calculator.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Estimate video file size in MB/GB from duration and bitrate, with upload-time estimates. Presets for 720p, 1080p and 4K reels and YouTube."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How big is a 1-minute 1080p reel?", "acceptedAnswer": {"@type": "Answer", "text": "At 8 Mbps video + 128 kbps audio, about 61 MB. Platforms recompress it after upload, but your export should stay high quality."}}, {"@type": "Question", "name": "What bitrate should I export for Instagram Reels?", "acceptedAnswer": {"@type": "Answer", "text": "Around 8\u201312 Mbps at 1080\u00d71920, H.264, 30 fps is a good balance. Sending the file as a document avoids extra compression when sharing with clients."}}, {"@type": "Question", "name": "Why is my upload taking so long?", "acceptedAnswer": {"@type": "Answer", "text": "Upload speed is usually far lower than download speed. The calculator shows upload time at 10/25/50/100 Mbps so you can plan."}}]}]}</script>
 </head>
 <body><header class="site"><div class="wrap">
-<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>Nightmare <span>Tools</span></a>
 <nav class="main" aria-label="Main">
 <a href="../index.html">All Tools</a>
 <a href="../tools/caption-safe-zone-converter.html">Captions</a>
@@ -62,7 +62,7 @@
 <h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="word-counter.html">Word Counter & Speaking Time →</a><a href="caption-safe-zone-converter.html">Caption Safe-Zone Converter →</a><a href="copyright-risk-checker.html">Copyright Risk Checker →</a><a href="srt-time-shifter.html">SRT Time Shifter →</a></div>
 </section>
 </div></main><footer class="site"><div class="wrap">
-<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span>© 2026 Nightmare Studio — free tools for creators, by Night.</span>
 <span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
 </div></footer>
 <script src="../assets/tools.js"></script>
@@ -73,7 +73,7 @@ fsPreset.addEventListener('change',function(){
 });
 function calcFs(){
   var dur=(+document.getElementById('fsMinutes').value||0)*60+(+document.getElementById('fsSeconds').value||0);
-  var r=DailyReelsTools.fileSize(dur,+document.getElementById('fsBitrate').value||0,+document.getElementById('fsAudio').value||0);
+  var r=NightmareTools.fileSize(dur,+document.getElementById('fsBitrate').value||0,+document.getElementById('fsAudio').value||0);
   document.getElementById('fsResult').innerHTML=
    '<div class="stats"><div class="stat"><b>'+r.mb+' MB</b><span>estimated size</span></div>'+
    '<div class="stat"><b>'+r.gb+' GB</b><span>in gigabytes</span></div>'+

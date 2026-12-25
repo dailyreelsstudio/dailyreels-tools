@@ -1,4 +1,4 @@
-/* DailyReels Tools — all logic runs 100% in your browser.
+/* Nightmare Tools — all logic runs 100% in your browser.
    Nothing you paste or upload here leaves your device.
    Caption safe-zone presets ported from the open-source
    reelsafe-captions project (MIT): https://github.com/dailyreelsstudio/reelsafe-captions */
@@ -111,7 +111,7 @@
     var position = opts.position || "bottom-safe", platform = opts.platform || "generic";
     var size = opts.fontSize || 64, alive = !!opts.alive;
     var zone = safeZone(width, height, position, platform);
-    var out = "[Script Info]\nTitle: DailyReels Tools safe-zone captions\nScriptType: v4.00+\n" +
+    var out = "[Script Info]\nTitle: Nightmare Tools safe-zone captions\nScriptType: v4.00+\n" +
       "PlayResX: " + width + "\nPlayResY: " + height + "\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n" +
       "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n" +
       "Style: Default,Arial," + size + ",&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,2," +
@@ -439,7 +439,7 @@
     HASHTAG_PRESETS: HASHTAG_PRESETS, generateHashtags: generateHashtags,
     generateHooks: generateHooks, checkTitle: checkTitle, aspectRatio: aspectRatio,
     fileSize: fileSize, wordStats: wordStats };
-  global.DailyReelsTools = api;
+  global.NightmareTools = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 
   /* ---------- browser UI helpers (skipped under Node tests) ---------- */

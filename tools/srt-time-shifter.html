@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free SRT Time Shifter — Fix Out-of-Sync Subtitles Online | DailyReels Tools</title>
+<title>Free SRT Time Shifter — Fix Out-of-Sync Subtitles Online | Nightmare Tools</title>
 <meta name="description" content="Shift all SRT/WebVTT subtitle timings forward or backward by any number of seconds. Free online subtitle sync fixer, runs in your browser.">
 <link rel="canonical" href="https://dailyreelsstudio.github.io/dailyreels-tools/tools/srt-time-shifter.html">
-<meta property="og:title" content="Free SRT Time Shifter — Fix Out-of-Sync Subtitles Online | DailyReels Tools">
+<meta property="og:title" content="Free SRT Time Shifter — Fix Out-of-Sync Subtitles Online | Nightmare Tools">
 <meta property="og:description" content="Shift all SRT/WebVTT subtitle timings forward or backward by any number of seconds. Free online subtitle sync fixer, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dailyreelsstudio.github.io/dailyreels-tools/tools/srt-time-shifter.html">
@@ -15,7 +15,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "SRT Time Shifter", "url": "https://dailyreelsstudio.github.io/dailyreels-tools/tools/srt-time-shifter.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Shift all SRT/WebVTT subtitle timings forward or backward by any number of seconds. Free online subtitle sync fixer, runs in your browser."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I shift subtitles earlier instead of later?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 enter a negative number such as -2.5 and every cue moves 2.5 seconds earlier. Cues that would end before 0:00 are dropped and reported."}}, {"@type": "Question", "name": "Does it accept WebVTT files?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, WebVTT input is auto-detected and the output is a clean SRT file."}}, {"@type": "Question", "name": "My subtitles drift more and more \u2014 will shifting help?", "acceptedAnswer": {"@type": "Answer", "text": "A constant shift fixes a fixed offset. Growing drift usually means a frame-rate mismatch (23.976 vs 25 fps), which needs a stretch/rate conversion instead."}}]}]}</script>
 </head>
 <body><header class="site"><div class="wrap">
-<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>DailyReels <span>Tools</span></a>
+<a class="logo" href="../index.html"><span class="mark"><svg viewBox="0 0 24 24" fill="#1a1005" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>Nightmare <span>Tools</span></a>
 <nav class="main" aria-label="Main">
 <a href="../index.html">All Tools</a>
 <a href="../tools/caption-safe-zone-converter.html">Captions</a>
@@ -65,7 +65,7 @@ behind the app buttons.</textarea>
 <h2 style="margin-top:38px">More free creator tools</h2><div class="related"><a href="hashtag-generator.html">Hashtag Generator →</a><a href="reel-hook-generator.html">Reel Hook Generator →</a><a href="youtube-title-checker.html">YouTube Title Checker →</a><a href="aspect-ratio-calculator.html">Aspect Ratio Calculator →</a></div>
 </section>
 </div></main><footer class="site"><div class="wrap">
-<span>© 2026 DailyReels Studio — free tools for creators, by Night.</span>
+<span>© 2026 Nightmare Studio — free tools for creators, by Night.</span>
 <span><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a><a href="../terms.html">Terms</a></span>
 </div></footer>
 <script src="../assets/tools.js"></script>
@@ -78,7 +78,7 @@ function shiftNow(){
   var secs=parseFloat(document.getElementById('shSeconds').value);
   var msg=document.getElementById('shMsg');
   if(isNaN(secs)){msg.className='msg bad';msg.textContent='Enter a number of seconds first.';return null;}
-  var r=DailyReelsTools.shiftSubtitles(document.getElementById('shInput').value,secs);
+  var r=NightmareTools.shiftSubtitles(document.getElementById('shInput').value,secs);
   if(!r.total){msg.className='msg bad';msg.textContent='No subtitle cues found — check the format.';return null;}
   msg.className='msg ok';
   msg.textContent='Shifted '+r.kept+' cues by '+secs+'s'+(r.dropped?' ('+r.dropped+' dropped before 0:00)':'')+'.';
