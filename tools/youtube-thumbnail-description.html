@@ -74,9 +74,29 @@ function dlThumb(url,name,btn){
     setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
   }).catch(function(){window.open(url,'_blank');});
 }
-function fetchJson(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
+function fetchT(url,ms){
+  var c=('AbortController' in window)?new AbortController():null;
+  var t=c?setTimeout(function(){c.abort();},ms||7000):null;
+  return fetch(url,c?{signal:c.signal}:undefined).then(function(r){
+    if(t)clearTimeout(t); if(!r.ok)throw 0; return r;
+  }).catch(function(e){if(t)clearTimeout(t);throw e;});
+}
+function fetchJson(url){return fetchT(url).then(function(r){return r.json();});}
+function parseWatchPage(html){
+  var m=html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
+  var t=html.match(/<title>([^<]*)<\/title>/);
+  var a=html.match(/"author":"((?:\\.|[^"\\])*)"/);
+  if(!m&&!t)throw 0;
+  function un(x){try{return JSON.parse('"'+x+'"');}catch(e){return x;}}
+  return {title:t?t[1].replace(/ - YouTube$/,''):'',description:m?un(m[1]):'',author:a?un(a[1]):''};
+}
 function getDescription(id){
+  var watch='https://www.youtube.com/watch?v='+id;
   var sources=[
+    function(){return fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(watch),9000)
+      .then(function(r){return r.text();}).then(parseWatchPage);},
+    function(){return fetchT('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(watch),9000)
+      .then(function(r){return r.text();}).then(parseWatchPage);},
     function(){return fetchJson('https://yt.lemnoslife.com/noKey/videos?part=snippet&id='+id).then(function(d){
       var s=d&&d.items&&d.items[0]&&d.items[0].snippet; if(!s)throw 0;
       return {title:s.title||'',description:s.description||'',author:s.channelTitle||''};});},
@@ -85,13 +105,12 @@ function getDescription(id){
       return {title:d.title||'',description:d.description||'',author:d.uploader||''};});},
     function(){return fetchJson('https://yewtu.be/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
       if(!d||!d.title)throw 0;
-      return {title:d.title||'',description:d.description||'',author:d.author||''};});},
-    function(){return fetchJson('https://invidious.nerdvpn.de/api/v1/videos/'+id+'?fields=title,description,author').then(function(d){
-      if(!d||!d.title)throw 0;
       return {title:d.title||'',description:d.description||'',author:d.author||''};});}
   ];
   var i=0;
-  function next(){ if(i>=sources.length)return Promise.reject(0); return sources[i++]().catch(next); }
+  function next(){ if(i>=sources.length)return Promise.reject(0); return sources[i++]().then(function(d){
+    if(!d.description&&i<sources.length)return next(); return d;
+  }).catch(next); }
   return next();
 }
 function runYt(){
