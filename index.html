@@ -19,26 +19,50 @@
 .splash{display:none}
 html[data-splash="1"]{overflow:hidden}
 html[data-splash="1"] .splash{display:grid;place-items:center;position:fixed;inset:0;z-index:999;
-  background:radial-gradient(700px 500px at 50% 38%,rgba(255,122,26,.16),transparent 62%),#07090f;
-  opacity:1;transition:opacity .45s ease;cursor:pointer}
+  background:#000;opacity:1;transition:opacity .5s ease;cursor:pointer;overflow:hidden}
 html[data-splash="1"] .splash.leaving{opacity:0;pointer-events:none}
-.splash video{height:100dvh;width:auto;max-width:100vw;object-fit:contain;display:block;
-  box-shadow:0 0 90px rgba(255,122,26,.28)}
+.splash-logo{position:relative;text-align:center;transform-origin:50% 50%;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  animation:splash-zoom 3s cubic-bezier(.7,0,.84,0) forwards;will-change:transform,opacity,filter}
+.splash-line{display:block;white-space:nowrap;line-height:1.04}
+.splash-line-main{color:#fff;font-size:clamp(2.65rem,11.5vw,7.5rem);font-weight:750;letter-spacing:-.045em}
+.splash-line-studio{color:#e50914;font-size:clamp(1.35rem,5.4vw,3.35rem);font-weight:750;
+  letter-spacing:.34em;margin-left:.34em;margin-top:.12em}
+.splash-letter{display:inline-block;opacity:0;clip-path:inset(-12% 102% -18% 0);
+  transform:translateY(.09em) scale(.96);transform-origin:0 70%;
+  animation:splash-write .34s cubic-bezier(.22,.8,.24,1) forwards;
+  animation-delay:calc(120ms + var(--i)*78ms);will-change:clip-path,transform,opacity}
+.splash-d{position:relative}
+.splash-d::after{content:"";position:absolute;left:.17em;top:50%;width:0;height:0;
+  transform:translateY(-50%);border-top:.15em solid transparent;border-bottom:.15em solid transparent;
+  border-left:.24em solid #e50914;opacity:0;animation:splash-play .28s ease forwards;animation-delay:.34s}
+@keyframes splash-write{
+  0%{opacity:0;clip-path:inset(-12% 102% -18% 0);transform:translateY(.09em) scale(.96)}
+  55%{opacity:1}
+  100%{opacity:1;clip-path:inset(-12% -8% -18% 0);transform:translateY(0) scale(1)}}
+@keyframes splash-play{to{opacity:1}}
+@keyframes splash-zoom{
+  0%,60%{transform:scale(1);opacity:1;filter:blur(0)}
+  76%{transform:scale(1.08);opacity:1;filter:blur(0)}
+  90%{transform:scale(4.6);opacity:1;filter:blur(1px)}
+  100%{transform:scale(15);opacity:0;filter:blur(9px)}}
+html[data-splash="1"] main{animation:site-reveal 3s ease forwards}
+@keyframes site-reveal{0%,78%{opacity:.25;transform:scale(1.035)}100%{opacity:1;transform:scale(1)}}
 .splash-skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
-  background:rgba(255,255,255,.08);color:#f4f6fb;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:10px 20px;font:inherit;font-size:.92rem;font-weight:650;cursor:pointer;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:44px;z-index:2}
-.splash-skip:hover{background:rgba(255,176,32,.22);border-color:rgba(255,176,32,.55)}
+.splash-skip:hover{background:rgba(229,9,20,.28);border-color:rgba(229,9,20,.65)}
 .splash-sound{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left));
-  background:rgba(255,255,255,.08);color:#f4f6fb;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:10px 18px;font:inherit;font-size:.92rem;font-weight:650;cursor:pointer;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:44px;z-index:2}
-.splash-sound:hover{background:rgba(255,176,32,.22);border-color:rgba(255,176,32,.55)}
-.splash-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08)}
-.splash-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff7a1a,#ff5c39);
-  animation:splash-progress 3.2s linear forwards}
+.splash-sound:hover{background:rgba(229,9,20,.28);border-color:rgba(229,9,20,.65)}
+.splash-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.1)}
+.splash-bar i{display:block;height:100%;width:0;background:#e50914;
+  animation:splash-progress 3s linear forwards}
 @keyframes splash-progress{from{width:0}to{width:100%}}
-@media(prefers-reduced-motion:reduce){.splash{display:none!important}}
+@media(prefers-reduced-motion:reduce){.splash{display:none!important}html[data-splash="1"] main{animation:none}}
 </style>
 <script>
 /* Decide before first paint: splash once per session, not for reduced motion. */
@@ -52,58 +76,67 @@ html[data-splash="1"] .splash.leaving{opacity:0;pointer-events:none}
 </head>
 <body>
 <div class="splash" id="splash" role="dialog" aria-label="DailyReels Studio opening animation">
-<video id="splash-video" autoplay muted playsinline preload="auto" poster="assets/hero-title-poster.jpg" tabindex="-1">
-<source src="assets/hero-title.mp4" type="video/mp4">
-</video>
+<div class="splash-logo" id="splash-logo" aria-hidden="true">
+<span class="splash-line splash-line-main"><span class="splash-letter splash-d" style="--i:0">D</span><span class="splash-letter" style="--i:1">a</span><span class="splash-letter" style="--i:2">i</span><span class="splash-letter" style="--i:3">l</span><span class="splash-letter" style="--i:4">y</span><span class="splash-letter" style="--i:5">R</span><span class="splash-letter" style="--i:6">e</span><span class="splash-letter" style="--i:7">e</span><span class="splash-letter" style="--i:8">l</span><span class="splash-letter" style="--i:9">s</span></span>
+<span class="splash-line splash-line-studio"><span class="splash-letter" style="--i:10">S</span><span class="splash-letter" style="--i:11">t</span><span class="splash-letter" style="--i:12">u</span><span class="splash-letter" style="--i:13">d</span><span class="splash-letter" style="--i:14">i</span><span class="splash-letter" style="--i:15">o</span></span>
+</div>
+<audio id="splash-audio" preload="auto" src="assets/opening-sound.mp3"></audio>
 <button class="splash-skip" id="splash-skip" type="button">Skip</button>
-<button class="splash-sound" id="splash-sound" type="button" aria-label="Play opening sound">&#128263; Sound on</button>
+<button class="splash-sound" id="splash-sound" type="button" aria-label="Replay opening with sound">&#128263; Sound on</button>
 <div class="splash-bar"><i></i></div>
 </div>
 <script>
-/* Opening splash: title video plays, then fades to the main screen.
-   Dismisses on video end, after 3.2s max, on any tap/click, Skip, or Esc.
-   Any load/play failure dismisses instantly — never blocks the site. */
+/* Opening splash: alphabets write one by one, then the logo zooms in
+   Netflix-style and reveals the main website. Dismisses after 3s, on any
+   tap/click, Skip, or Esc — never blocks the site. */
 (function(){
   var root=document.documentElement;
   var splash=document.getElementById("splash");
   if(!splash||root.getAttribute("data-splash")!=="1"){if(splash)splash.remove();return;}
-  var video=document.getElementById("splash-video");
+  var audio=document.getElementById("splash-audio");
   var done=false;
   try{sessionStorage.setItem("drt-splash-seen","1");}catch(e){}
   function dismiss(){
     if(done)return;done=true;
     clearTimeout(timer);
+    if(audio){try{audio.pause();}catch(err){}}
     splash.classList.add("leaving");
     setTimeout(function(){
       root.removeAttribute("data-splash");
       splash.remove();
-    },460);
+    },520);
   }
-  var timer=setTimeout(dismiss,3200);
-  /* Browsers block unmuted autoplay: splash starts muted, tap replays with sound. */
+  var timer=setTimeout(dismiss,3050);
+  /* Browsers block sound autoplay: tap replays the reveal with the pop sound. */
   var soundBtn=document.getElementById("splash-sound");
-  if(soundBtn&&video){
+  if(soundBtn){
     soundBtn.addEventListener("click",function(e){
       e.stopPropagation();
-      video.muted=false;
-      try{video.currentTime=0;}catch(err){}
-      var p=video.play();
-      if(p&&p.catch)p.catch(function(){});
+      var logo=document.getElementById("splash-logo");
+      var bar=splash.querySelector(".splash-bar i");
+      [logo,bar].forEach(function(el){
+        if(!el)return;
+        el.style.animation="none";
+        void el.offsetWidth;
+        el.style.animation="";
+      });
+      splash.querySelectorAll(".splash-letter,.splash-d").forEach(function(el){
+        el.style.animation="none";
+        void el.offsetWidth;
+        el.style.animation="";
+      });
+      if(audio){
+        try{audio.currentTime=0;}catch(err){}
+        var p=audio.play();
+        if(p&&p.catch)p.catch(function(){});
+      }
       soundBtn.innerHTML="&#128266; Sound on";
       clearTimeout(timer);
-      timer=setTimeout(dismiss,3400);
+      timer=setTimeout(dismiss,3200);
     });
   }
   splash.addEventListener("click",dismiss);
   document.addEventListener("keydown",function(e){if(e.key==="Escape")dismiss();});
-  if(video){
-    video.addEventListener("ended",dismiss);
-    video.addEventListener("error",dismiss);
-    var src=video.querySelector("source");
-    if(src)src.addEventListener("error",dismiss);
-    var p=video.play();
-    if(p&&p.catch)p.catch(dismiss);
-  }else{dismiss();}
 })();
 </script>
 <header class="site"><div class="wrap">
