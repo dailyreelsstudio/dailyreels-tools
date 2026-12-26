@@ -50,6 +50,7 @@ input[type=text]{background:#0b0b24;color:#fff;border:1px solid #ffffff3a;border
 .premium-skin .buy{width:100%;margin-top:8px;background:linear-gradient(90deg,#b45309,#f59e0b,#fbbf24);color:#1c1002}
 .premium-skin .buy:disabled{opacity:.72;cursor:not-allowed}
 #shopStatus{min-height:20px;text-align:center;color:#fde68a;font-weight:800;margin:14px 0 0}
+.shop-tabs{display:flex;gap:8px;margin:14px 0 4px}.shop-tabs button{flex:1;padding:13px 4px;font-size:15px;border-radius:14px}.shop-tabs button.sel{background:linear-gradient(90deg,#e50914,#a855f7);outline:2px solid #fbbf24;box-shadow:0 8px 24px #a855f755}
 .shop-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:14px 0 8px}
 .shop-controls button{padding:9px 14px;font-size:14px}.shop-controls button.sel{outline:3px solid #fbbf24;background:#3b2a10}
 .shop-controls select{background:#0b0b24;color:#fff;border:1px solid #ffffff3a;border-radius:12px;padding:11px;font-size:15px;font-weight:800}
@@ -133,11 +134,11 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 <p class="small" id="queueNote"></p>
 <div class="row" style="margin-top:14px"><button class="play" id="queueStartBtn" style="font-size:18px;padding:13px 30px">▶ START NOW</button><button id="queueCancelBtn">Cancel queue</button></div>
 </div></div>
-<div class="panel hidden" id="shop"><div class="card"><h1 style="font-size:36px">SKIN SHOP</h1><p class="sub" id="coinsLine"></p>
-<h2 class="shop-heading">🪙💎 BUY COINS &amp; GEMS</h2>
-<p class="shop-note">Real-money packs • Payment setup coming soon — packs unlock when payments go live</p>
-<div class="skin-grid" id="currencyPacks"></div>
-<p id="packStatus" role="status" aria-live="polite"></p>
+<div class="panel hidden" id="shop"><div class="card"><h1 style="font-size:36px">SHOP</h1><p class="sub" id="coinsLine"></p>
+<div class="shop-tabs" role="tablist">
+<button data-shop-tab="skins" class="sel">🎭 Skins</button><button data-shop-tab="character">👕 Character</button><button data-shop-tab="coins">🪙 Coins</button><button data-shop-tab="gems">💎 Gems</button>
+</div>
+<div id="tab-skins">
 <h2 class="shop-heading">COIN SKINS</h2><div class="row" id="skins"></div>
 <h2 class="shop-heading">👑 PREMIUM HEROES &amp; VILLAINS</h2>
 <p class="shop-note">100 original premium skins • Real-money only • Coins/gems cannot unlock these</p>
@@ -149,6 +150,7 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 </div>
 <p id="shopCount"></p><div class="skin-grid" id="premiumSkins"></div>
 <div class="row" style="margin-top:14px"><button id="shopMore">Show more skins</button></div>
+</div><div id="tab-character" class="hidden">
 <h2 class="shop-heading">👕 WARDROBE — 500 CLOTHES</h2>
 <p class="shop-note">250 boy + 250 girl • 200 coins • 200 gems • 100 premium real-money</p>
 <div class="shop-controls" id="clothFilters">
@@ -160,6 +162,16 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 </div>
 <p id="clothCount"></p><div class="skin-grid" id="clothGrid"></div>
 <div class="row" style="margin-top:14px"><button id="clothMore">Show more clothes</button><button id="clothNone">No outfit</button></div>
+</div><div id="tab-coins" class="hidden">
+<h2 class="shop-heading">🪙 BUY COINS</h2>
+<p class="shop-note">Real-money packs • Payment setup coming soon — packs unlock when payments go live</p>
+<div class="skin-grid" id="coinPacks"></div>
+</div><div id="tab-gems" class="hidden">
+<h2 class="shop-heading">💎 BUY GEMS</h2>
+<p class="shop-note">Real-money packs • Payment setup coming soon — packs unlock when payments go live</p>
+<div class="skin-grid" id="gemPacks"></div>
+</div>
+<p id="packStatus" role="status" aria-live="polite"></p>
 <p id="shopStatus" role="status" aria-live="polite"></p>
 <p class="small">All premium skins and wardrobe clothes are original designs by Nightmare Studio. Generic archetypes only, no brands.</p>
 <div class="row" style="margin-top:16px"><button data-close>Back</button></div></div></div>
@@ -1191,15 +1203,17 @@ function filteredPremiumSkins(){const q=shopQuery.trim().toLowerCase();
  return PREMIUM_SKINS.filter(s=>(shopFilter==="all"||s.gender===shopFilter||s.role===shopFilter)
   &&(shopRarity==="all"||s.rarity===shopRarity)
   &&(!q||(s.name+" "+s.gender+" "+s.role+" "+s.rarity+" "+s.theme).toLowerCase().includes(q)))}
-function renderShop(){
+function renderShop(){setShopTab(shopTab);
  $("coinsLine").textContent="🪙 "+save.coins+" coins • 💎 "+save.gems+" gems";
- $("currencyPacks").innerHTML=CURRENCY_PACKS.map(pk=>"<div class='pack-card'>"
+ const packHtml=pk=>"<div class='pack-card'>"
   +(pk.tag?"<span class='pack-tag'>"+pk.tag+"</span>":"")
   +"<span class='pack-icon'>"+(pk.currency==="coins"?"🪙":"💎")+"</span>"
   +"<b>"+pk.amount.toLocaleString("en-IN")+" "+pk.currency+"</b>"
   +"<span class='bonus'>includes +"+pk.bonus.toLocaleString("en-IN")+" bonus</span>"
   +"<span class='price'>₹"+pk.priceINR+"</span>"
-  +"<button class='buy' data-buy-pack='"+pk.id+"'>Buy ₹"+pk.priceINR+"</button></div>").join("");
+  +"<button class='buy' data-buy-pack='"+pk.id+"'>Buy ₹"+pk.priceINR+"</button></div>";
+ $("coinPacks").innerHTML=CURRENCY_PACKS.filter(pk=>pk.currency==="coins").map(packHtml).join("");
+ $("gemPacks").innerHTML=CURRENCY_PACKS.filter(pk=>pk.currency==="gems").map(packHtml).join("");
  document.querySelectorAll("[data-buy-pack]").forEach(b=>b.onclick=async()=>{const pk=CURRENCY_PACKS.find(x=>x.id===b.dataset.buyPack);
   b.disabled=true;b.textContent="Please wait…";
   const result=await purchasePack(pk);
@@ -1258,6 +1272,10 @@ function renderShop(){
   $("shopStatus").textContent=result.message;
   if(result.ok){tone(880,.25,"triangle",.1,1320);renderMenu()}else{tone(180,.2,"sawtooth",.07);renderShop();
    $("shopStatus").textContent=result.message}})}
+let shopTab="skins";
+function setShopTab(t){shopTab=t;document.querySelectorAll("[data-shop-tab]").forEach(b=>b.classList.toggle("sel",b.dataset.shopTab===t));
+ ["skins","character","coins","gems"].forEach(x=>$("tab-"+x).classList.toggle("hidden",x!==t))}
+document.querySelectorAll("[data-shop-tab]").forEach(b=>b.onclick=()=>{setShopTab(b.dataset.shopTab);renderShop()});
 document.querySelectorAll("[data-shop-filter]").forEach(b=>b.onclick=()=>{shopFilter=b.dataset.shopFilter;shopLimit=24;
  document.querySelectorAll("[data-shop-filter]").forEach(x=>x.classList.toggle("sel",x===b));renderShop()});
 $("shopRarity").onchange=e=>{shopRarity=e.target.value;shopLimit=24;renderShop()};
