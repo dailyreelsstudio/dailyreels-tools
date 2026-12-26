@@ -382,13 +382,17 @@ function pointInPoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<po
  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside}return inside}
 function buildMask(){mask.fill(1);playableCount=G*G;if(!currentMap.poly)return;
  playableCount=0;for(let y=0;y<G;y++)for(let x=0;x<G;x++){const inside=pointInPoly((x+.5)/G*100,(y+.5)/G*100,currentMap.poly)?1:0;mask[idx(x,y)]=inside;playableCount+=inside}}
-function findSpot(fx,fy){let bx=G/2,by=G/2,bd=1e9;for(let y=4;y<G-4;y++)for(let x=4;x<G-4;x++){if(!mask[idx(x,y)]||owner[idx(x,y)])continue;
- const d=(x-fx*G)**2+(y-fy*G)**2;if(d<bd){bd=d;bx=x;by=y}}return[bx,by]}
+function findSpot(fx,fy,avoid,minD){ // never spawn very near another player (Antriksh 2026-12-26)
+ for(const need of [minD||0,(minD||0)*.75,(minD||0)*.5,0]){let bx=-1,by=-1,bd=1e18;
+  for(let y=4;y<G-4;y++)for(let x=4;x<G-4;x++){if(!mask[idx(x,y)]||owner[idx(x,y)])continue;
+   if(need&&avoid&&avoid.some(a=>Math.hypot(x-a[0],y-a[1])<need))continue;
+   const d=(x-fx*G)**2+(y-fy*G)**2;if(d<bd){bd=d;bx=x;by=y}}
+  if(bx>=0)return[bx,by]}return[G/2,G/2]}
 let revivedThisMatch=false,deathSnapshot=null,reviveTimer=null;
 function startMatch(){if(room&&room.seed)seedRandom(room.seed);audio();save.name=($("pname").value.trim()||"NightPlayer").slice(0,16);persist();
  buildMask();owner.fill(0);trail.fill(0);markTerrDirty();players=[];parts=[];deathFx=[];elapsed=0;killsMatch=0;capturedMatch=0;shrink=1;timeLeft=mode.time;revivedThisMatch=false;deathSnapshot=null;colorById={};
  const fracs=[[.16,.16],[.84,.16],[.16,.84],[.84,.84],[.5,.13],[.13,.5],[.87,.5],[.5,.87],[.3,.5],[.7,.5]];
- const spots=fracs.map(f=>findSpot(f[0],f[1]));
+ const spots=[];for(const f of fracs)spots.push(findSpot(f[0],f[1],spots,30));
  players.push(spawn(1,false,spots[0][0],spots[0][1],0));
  for(let i=0;i<mode.bots;i++){const s=spots[i+1];players.push(spawn(i+2,true,s[0],s[1],mode.id==="team"?(i<3?0:1):0))}
  if(room&&room.players&&room.players.length>1){const friends=room.players.filter(x=>x.id!==room.myId);friends.slice(0,mode.bots).forEach((f,i)=>{if(players[i+1])players[i+1].name=f.name})}
@@ -405,7 +409,7 @@ function eliminate(p,killer,why){if(!p.alive||elapsed<(p.protect||0))return;p.al
  if(killer&&!killer.isBot){killsMatch++;save.kills++;feed("⚔ You eliminated "+p.name)}
  else feed("💥 "+p.name+" eliminated"+(why?" • "+why:""));
  if(!p.isBot){setTimeout(()=>{if(!running)return;if(canRevive())showRevive();else endMatch(false)},900)}
- else if(mode.id!=="br"){setTimeout(()=>{if(running&&!p.alive){const sp=findSpot(Math.random(),Math.random()),np=spawn(p.id,true,sp[0],sp[1],p.team);np.name=botName();players[players.indexOf(p)]=np}},1800)}}
+ else if(mode.id!=="br"){setTimeout(()=>{if(running&&!p.alive){const sp=findSpot(Math.random(),Math.random(),players.filter(q=>q.alive&&q!==p).map(q=>[q.x,q.y]),34),np=spawn(p.id,true,sp[0],sp[1],p.team);np.name=botName();players[players.indexOf(p)]=np}},1800)}}
 function capture(p){ // flood fill outside enclosed region; barrier = own territory + trail
  // Flood fill seeded from OUTSIDE the map bounds (virtual frame around the grid).
  // The map border is NOT a wall: perimeter cells are reachable unless own territory/trail blocks them,
