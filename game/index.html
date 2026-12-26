@@ -463,7 +463,7 @@ function stepOnce(p,dt){if(!p.alive)return;
  if(own){if(p.outside)capture(p)}
  else{if(!p.outside){p.outside=true;p.trailAge=0;p.pathPts=[[p.x,p.y]]}
    const lp=p.pathPts[p.pathPts.length-1];if(!lp||Math.hypot(p.x-lp[0],p.y-lp[1])>.3)p.pathPts.push([p.x,p.y])
-   if(tOwner===p.id&&p.trailAge>1.2&&p.trailCells.indexOf(i)>-1&&p.trailCells.indexOf(i)<p.trailCells.length-24){eliminate(p,null,"crossed own trail");return}
+   // own trail never kills the player (Antriksh 2026-12-26)
    if(trail[i]!==p.id){trail[i]=p.id;p.trailCells.push(i)}}
  p.trailAge+=dt;
  // head-on
