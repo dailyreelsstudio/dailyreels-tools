@@ -14,6 +14,11 @@ to start; Durable Objects SQLite backend is on the free plan).
    lobby presence, host mode/map/difficulty, start together, and live
    friend position / land % / alive / kills during the match.
 
+The menu live player count also uses this Worker when deployed: clients join
+the `PRESENCE` room and the count is its real connected lobby size. Until then
+the game counts real browsers via a free public pub-sub heartbeat (random
+session ids only) and shows "—" if that cannot be reached — never a fake number.
+
 No personal, payment or tax information is needed for the free tier.
 Until this is deployed, rooms work as invite links: friends join the same
 mode, map, difficulty and seed and start together manually.

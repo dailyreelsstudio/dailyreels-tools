@@ -96,6 +96,7 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 
 <div class="panel" id="menu"><div class="card">
 <h1>DOMINION<br>ARENA</h1><p class="sub">Leave your land. Draw the loop. Get home alive.<br>Cut enemy trails to eliminate them.</p>
+<div class="row" style="margin:10px 0"><span class="stat" id="onlineCount" title="Real browsers connected right now. Shows — when the presence service cannot be reached.">🟢 — players online</span></div>
 <div class="row" id="profile"></div>
 <div class="row" style="margin:14px 0"><input type="text" id="pname" maxlength="16" placeholder="Your player name"></div>
 <div class="row" id="modes"></div>
@@ -1279,11 +1280,60 @@ $("removeAdsBtn").onclick=()=>{if(save.removeAds)return;
 $("setAds").onchange=e=>{save.adsEnabled=e.target.checked;save.adConsent=e.target.checked;persist();renderMenu()};
 $("setPersonalized").onchange=e=>{save.personalizedAds=e.target.checked&&!save.childSafe;persist();renderMenu()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)$("pauseBtn").click()});
+// ---------- Live player count (real connected browsers only, never fake) ----------
+// Each open game tab sends a tiny heartbeat with a random session id (no name,
+// no personal data) to a free no-signup public pub-sub topic (ntfy.sh) and
+// counts distinct ids seen in the last 50 seconds. If the room server is
+// deployed (room-config.js serverUrl), its WebSocket lobby is used instead.
+// When neither can be reached the menu honestly shows "—", never a made-up number.
+const PRESENCE_TOPIC="dominion-arena-nightmare-7f3a9c-presence-v1";
+const presenceId=(crypto.randomUUID?crypto.randomUUID():"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+const presenceSeen=new Map(); let presenceConnected=false,presenceLastMsg=0;
+function renderOnlineCount(){
+ const el=$("onlineCount"); if(!el)return;
+ const now=Date.now();
+ for(const [id,t] of presenceSeen) if(now-t>50000) presenceSeen.delete(id);
+ if(!presenceConnected&&now-presenceLastMsg>60000){el.textContent="🟢 — players online";return}
+ const n=Math.max(1,presenceSeen.size);
+ el.textContent="🟢 "+n+(n===1?" player":" players")+" online"}
+function presenceNote(id,when,leave){
+ if(!id||typeof id!=="string")return;
+ if(leave)presenceSeen.delete(id); else presenceSeen.set(id,when||Date.now());
+ presenceLastMsg=Date.now(); renderOnlineCount()}
+function startPresence(){
+ const server=(window.DOMINION_ROOM_CONFIG&&window.DOMINION_ROOM_CONFIG.serverUrl)||"";
+ if(server){ // deployed Cloudflare Worker: count its real lobby connections
+  try{const ws=new WebSocket(server.replace(/\/$/,"")+"/room/PRESENCE?name=Player&host=0");
+   ws.onopen=()=>{presenceConnected=true;presenceNote(presenceId)};
+   ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);
+    if(m.type==="lobby"&&Array.isArray(m.players)){presenceSeen.clear();
+     m.players.forEach(p=>presenceSeen.set(p.id,Date.now()));presenceConnected=true;presenceLastMsg=Date.now();renderOnlineCount()}}catch(e){}};
+   ws.onclose=()=>{presenceConnected=false;renderOnlineCount()};
+   setInterval(()=>{if(ws.readyState===1)presenceSeen.forEach((t,id)=>presenceSeen.set(id,Date.now()));renderOnlineCount()},10000);
+   return}catch(e){}}
+ if(!window.EventSource||!window.fetch)return;
+ const url="https://ntfy.sh/"+PRESENCE_TOPIC;
+ const beat=()=>{if(document.hidden)return;
+  fetch(url,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:presenceId})})
+   .then(r=>{if(r.ok){presenceConnected=true;presenceNote(presenceId)}}).catch(()=>{})};
+ try{const es=new EventSource(url+"/sse?since=50s");
+  es.onopen=()=>{presenceConnected=true;presenceNote(presenceId);beat()};
+  es.onmessage=ev=>{try{const outer=JSON.parse(ev.data);
+   if(outer.event!=="message"||!outer.message)return;
+   const inner=JSON.parse(outer.message);
+   presenceConnected=true;
+   presenceNote(inner.id,outer.time?Math.min(Date.now(),outer.time*1000):Date.now(),!!inner.leave)}catch(e){}};
+  es.onerror=()=>{presenceConnected=false;renderOnlineCount()};
+ }catch(e){}
+ beat(); setInterval(beat,20000); setInterval(renderOnlineCount,5000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});
+ addEventListener("pagehide",()=>{try{navigator.sendBeacon(url,JSON.stringify({id:presenceId,leave:1}))}catch(e){}})}
 renderMenu();
+startPresence();
 window.__dominion={get G(){return G},get owner(){return owner},get trail(){return trail},get mask(){return mask},
  get playable(){return playableCount},get players(){return players},get deathFx(){return deathFx},get parts(){return parts},get elapsed(){return elapsed},startResultAnim,startPreviewAnim,capture,buildMask,pointInPoly,selectedMap,
  setMap(m){currentMap=m},makeRoomCode,parseRoomCode,roomLink,openRoom,getRoom(){return room},applyRoomSettings,queueCodeFor,queueSeedFor,queueBucket,joinPublicQueue,leaveRoom,renderQueue,renderResultCompare,updateFriendBoard,haptic,HAPTIC_PATTERNS,adLoaded,shouldShowInterstitial,canRevive,MAPDATA,
- setSave(k,v){save[k]=v},getSave(){return save},stepPlayer,spawn,startMatch,eliminate,setMode(m){mode=MODES.find(x=>x.id===m)},SKINS,PREMIUM_SKINS,ALL_SKINS,CLOTHES,filteredPremiumSkins,filteredClothes,purchasePremiumSkin,purchaseClothes,CURRENCY_PACKS,purchasePack,matchRewards,MISSION_REWARDS,endMatch,equippedSkin,ownsSkin,equippedClothes,ownsClothes,drawCharacter,animProfile,renderShop,setClothFilter(f,t,a,r,q){clothFilter=f||"all";clothType=t||"all";clothAccess=a||"all";clothRarity=r||"all";clothQuery=q||"";clothLimit=1000;renderShop()},setShopFilter(f,r,q){shopFilter=f||"all";shopRarity=r||"all";shopQuery=q||"";shopLimit=1000;renderShop()}};
+ setSave(k,v){save[k]=v},getSave(){return save},presenceNote,renderOnlineCount,getOnlineText(){return $("onlineCount").textContent},getPresenceSeen(){return [...presenceSeen.keys()]},stepPlayer,spawn,startMatch,eliminate,setMode(m){mode=MODES.find(x=>x.id===m)},SKINS,PREMIUM_SKINS,ALL_SKINS,CLOTHES,filteredPremiumSkins,filteredClothes,purchasePremiumSkin,purchaseClothes,CURRENCY_PACKS,purchasePack,matchRewards,MISSION_REWARDS,endMatch,equippedSkin,ownsSkin,equippedClothes,ownsClothes,drawCharacter,animProfile,renderShop,setClothFilter(f,t,a,r,q){clothFilter=f||"all";clothType=t||"all";clothAccess=a||"all";clothRarity=r||"all";clothQuery=q||"";clothLimit=1000;renderShop()},setShopFilter(f,r,q){shopFilter=f||"all";shopRarity=r||"all";shopQuery=q||"";shopLimit=1000;renderShop()}};
 // attract background
 buildMask();players=[spawn(1,false,60,60,0)];owner.fill(0);for(let y=52;y<69;y++)for(let x=52;x<69;x++)if(mask[idx(x,y)])owner[idx(x,y)]=1;markTerrDirty();draw();
 </script>
