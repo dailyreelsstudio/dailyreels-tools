@@ -126,7 +126,7 @@ let dialogueQueue=[],dialogueDone=null;
 let fallbackCanvas,fctx;
 let fpsFrames=0,fpsTime=0,qualityLevel=2;
 let velX=0,velZ=0;
-let animFlags=[],animClouds=[],animRings=[],petals=null,dust=null,peacocks=[],scarfParts=[],limbs=[],waterMesh=null,sunSprite=null;
+let animFlags=[],animClouds=[],animRings=[],petals=null,dust=null,peacocks=[],scarfParts=[],limbs=[],waterMesh=null,sunSprite=null,waterUniforms=null,lanternLights=[],windowMats=[],sunLight=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 function showToast(t){
@@ -279,18 +279,22 @@ async function startRenderer(){
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
   renderer.setSize(innerWidth,innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
   if('outputColorSpace' in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   $("game").innerHTML="";$("game").appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xffd9a0,0x3d5a4a,1.55));
-  scene.add(new THREE.AmbientLight(0xffe8c8,.38));
-  const sun=new THREE.DirectionalLight(0xffb35c,3.1);
-  sun.position.set(-28,20,-18);sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;sun.shadow.camera.far=90;sun.shadow.bias=-0.0004;scene.add(sun);
-  const fill=new THREE.DirectionalLight(0x7fb4d8,.55);fill.position.set(24,14,22);scene.add(fill);
-  const palaceGlow=new THREE.PointLight(0xff9a3c,55,46,1.8);palaceGlow.position.set(0,7,-15);scene.add(palaceGlow);
+  scene.add(new THREE.HemisphereLight(0xffe0b0,0x2e5a4e,1.75));
+  scene.add(new THREE.AmbientLight(0xffe8c8,.30));
+  const sun=new THREE.DirectionalLight(0xffa64d,3.9);
+  sun.position.set(-30,24,-20);sun.castShadow=true;sunLight=sun;
+  const shadowRes=Math.min(4096,renderer.capabilities.maxTextureSize||2048);
+  sun.shadow.mapSize.set(shadowRes,shadowRes);sun.shadow.camera.left=-40;sun.shadow.camera.right=40;sun.shadow.camera.top=40;sun.shadow.camera.bottom=-40;sun.shadow.camera.near=1;sun.shadow.camera.far=110;sun.shadow.bias=-0.00025;sun.shadow.normalBias=.035;scene.add(sun);scene.add(sun.target);
+  const fill=new THREE.DirectionalLight(0x8fc7e8,.75);fill.position.set(26,16,26);scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xffd28a,1.15);rim.position.set(6,12,-42);scene.add(rim);
+  const bounce=new THREE.DirectionalLight(0x3fae9d,.38);bounce.position.set(14,4,18);scene.add(bounce);
+  const palaceGlow=new THREE.PointLight(0xff9a3c,70,52,1.7);palaceGlow.position.set(0,7,-15);scene.add(palaceGlow);
+  const pondGlow=new THREE.PointLight(0x39c2c8,20,20,1.8);pondGlow.position.set(12,2.2,10);scene.add(pondGlow);
   buildWorld(THREE);
   three=true;
   $("fallbackNote").style.display="none";
@@ -309,7 +313,7 @@ function box(T,x,y,z,sx,sy,sz,color){
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
 }
 function sphere(T,x,y,z,r,color){
- const m=new T.Mesh(new T.SphereGeometry(r,14,12),mat(T,color));
+ const m=new T.Mesh(new T.SphereGeometry(r,26,20),mat(T,color));
  m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
 }
 function buildWorld(T){
@@ -329,58 +333,98 @@ function buildWorld(T){
  }
  // Pillars, archways and decorative trim
  for(let x=-9;x<=9;x+=3){
-  const pillar=new T.Mesh(new T.CylinderGeometry(.28,.38,4.5,12),mat(T,0xf0d09a));
-  pillar.position.set(x,2.25,-18);pillar.castShadow=true;scene.add(pillar);
-  sphere(T,x,4.65,-18,.48,0xc18a42);
+  const pillar=new T.Mesh(new T.CylinderGeometry(.27,.4,4.5,24),mat(T,0xf0d09a,.55,.08));
+  pillar.position.set(x,2.25,-18);pillar.castShadow=pillar.receiveShadow=true;scene.add(pillar);
+  for(const ry of[.45,1.35,2.25,3.15,4.05]){const ring=new T.Mesh(new T.TorusGeometry(.36,.055,10,28),goldMat(T));ring.rotation.x=Math.PI/2;ring.position.set(x,ry,-18);ring.castShadow=true;scene.add(ring);}
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;const flute=new T.Mesh(new T.CylinderGeometry(.035,.035,4.15,6),mat(T,0xd8ae77,.5,.15));flute.position.set(x+Math.cos(a)*.31,2.25,-18+Math.sin(a)*.31);scene.add(flute);}
+  const base=new T.Mesh(new T.CylinderGeometry(.58,.68,.42,24),mat(T,0xc9922e,.5,.25));base.position.set(x,.21,-18);base.castShadow=true;scene.add(base);
+  const cap=new T.Mesh(new T.CylinderGeometry(.62,.38,.5,24),goldMat(T));cap.position.set(x,4.62,-18);cap.castShadow=true;scene.add(cap);
+  sphere(T,x,5.05,-18,.34,0xc18a42);
  }
  // Lotus pond
- const pond=new T.Mesh(new T.CylinderGeometry(7,7,.22,48),mat(T,0x387d83,.22,.3));
+ const pond=new T.Mesh(new T.CylinderGeometry(7,7.25,.28,72),mat(T,0x387d83,.22,.3));
  pond.position.set(12,.12,10);scene.add(pond);
- const water=new T.Mesh(new T.CircleGeometry(6.7,56),new T.MeshPhysicalMaterial({color:0x2e8fa3,roughness:.06,metalness:.15,transparent:true,opacity:.88,clearcoat:1,clearcoatRoughness:.08,emissive:0x0a3440,emissiveIntensity:.35}));
- water.rotation.x=-Math.PI/2;water.position.set(12,.25,10);water.receiveShadow=true;scene.add(water);waterMesh=water;
- const rim=new T.Mesh(new T.TorusGeometry(6.85,.28,10,56),mat(T,0xd8ae77,.6));rim.rotation.x=Math.PI/2;rim.position.set(12,.3,10);rim.castShadow=true;scene.add(rim);
+ const deep=new T.Mesh(new T.CircleGeometry(6.72,72),new T.MeshStandardMaterial({color:0x06394d,roughness:.18,metalness:.1,emissive:0x042a38,emissiveIntensity:.5}));
+ deep.rotation.x=-Math.PI/2;deep.position.set(12,.19,10);scene.add(deep);
+ waterUniforms={uTime:{value:0},uSun:{value:new T.Vector3(-.55,.75,-.35).normalize()}};
+ const waterMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:waterUniforms,
+  vertexShader:`varying vec2 vUv;varying vec3 vWorld;uniform float uTime;
+   void main(){vUv=uv;vec3 p=position;
+   p.z+=sin(p.x*2.1+uTime*1.7)*.018+cos(p.y*2.6-uTime*1.35)*.015;
+   vec4 wp=modelMatrix*vec4(p,1.0);vWorld=wp.xyz;
+   gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`varying vec2 vUv;varying vec3 vWorld;uniform float uTime;uniform vec3 uSun;
+   float wave(vec2 p){return sin(p.x*7.0+uTime*1.8)*.5+sin(p.y*9.0-uTime*1.45)*.35+sin((p.x+p.y)*13.0+uTime*2.3)*.2;}
+   void main(){
+    vec2 c=vUv-.5;float r=length(c)*2.0;
+    vec2 p=vWorld.xz;
+    float w=wave(p);float w2=wave(p*1.7+3.1);
+    vec3 deepCol=vec3(.015,.23,.32);vec3 shallow=vec3(.08,.62,.68);vec3 sky=vec3(.98,.62,.34);
+    vec3 col=mix(deepCol,shallow,.42+.28*w);
+    // Fake palace reflection: warm vertical shimmering bands
+    float palaceBand=smoothstep(.55,.95,sin(vUv.x*44.0+sin(uTime*1.4+vUv.y*18.0)*1.6)*.5+.5);
+    float palaceGlow=smoothstep(1.0,.15,r)*(.25+.55*palaceBand);
+    col=mix(col,sky,palaceGlow*.38);
+    // Moving ripple sparkle + sun glint streak
+    float sparkle=smoothstep(.93,1.0,sin(p.x*15.0+uTime*2.4)*sin(p.y*13.0-uTime*1.9));
+    float streak=exp(-pow((vUv.x-.38+sin(vUv.y*22.0+uTime*2.0)*.018)*7.0,2.0));
+    float glint=streak*smoothstep(.15,1.0,w2*.5+.5);
+    col+=vec3(1.0,.72,.38)*(sparkle*.22+glint*.95);
+    col+=vec3(.55,.9,.95)*smoothstep(.88,1.0,r)*.28;
+    float alpha=.90-smoothstep(.96,1.0,r)*.25;
+    gl_FragColor=vec4(col,alpha);
+   }`});
+ const water=new T.Mesh(new T.CircleGeometry(6.7,96),waterMat);
+ water.rotation.x=-Math.PI/2;water.position.set(12,.27,10);scene.add(water);waterMesh=water;
+ const rim=new T.Mesh(new T.TorusGeometry(6.85,.3,16,96),mat(T,0xd8ae77,.45,.18));rim.rotation.x=Math.PI/2;rim.position.set(12,.3,10);rim.castShadow=rim.receiveShadow=true;scene.add(rim);
+ for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const stone=new T.Mesh(new T.DodecahedronGeometry(.34+(i%3)*.09,1),mat(T,i%2?0xb99063:0x9c7a55,.85));stone.position.set(12+Math.cos(a)*7.05,.28,10+Math.sin(a)*7.05);stone.rotation.set(i,i*1.7,i*.6);stone.castShadow=stone.receiveShadow=true;scene.add(stone);}
  for(let i=0;i<5;i++){const ring=new T.Mesh(new T.RingGeometry(.8,.88,40),new T.MeshBasicMaterial({color:0xbfeef2,transparent:true,opacity:.5,side:T.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.set(9.5+i*1.3,.3,8.5+(i%3)*1.7);scene.add(ring);animRings.push({mesh:ring,phase:i*1.3});}
  const sunGlint=new T.Mesh(new T.PlaneGeometry(2.2,5.6),new T.MeshBasicMaterial({color:0xffc36b,transparent:true,opacity:.34,depthWrite:false}));
  sunGlint.rotation.x=-Math.PI/2;sunGlint.rotation.z=.5;sunGlint.position.set(10.2,.32,10);scene.add(sunGlint);animRings.push({mesh:sunGlint,phase:0,glint:true});
  for(let i=0;i<14;i++){
   const a=i*2.4,r=2+(i%4)*.85;
-  const pad=new T.Mesh(new T.CircleGeometry(.48,16),mat(T,0x367b49));
+  const pad=new T.Mesh(new T.CircleGeometry(.5,28),new T.MeshStandardMaterial({color:i%2?0x2f7d4f:0x3d995c,roughness:.55,side:T.DoubleSide}));
   pad.rotation.x=-Math.PI/2;pad.position.set(12+Math.cos(a)*r,.31,10+Math.sin(a)*r);scene.add(pad);
   if(i%3===0){const lx=12+Math.cos(a)*r,lz=10+Math.sin(a)*r;
-   for(let k=0;k<6;k++){const petal=new T.Mesh(new T.ConeGeometry(.13,.42,7),mat(T,k%2?0xf2a7c8:0xe87fae,.6));
+   for(let k=0;k<9;k++){const petal=new T.Mesh(new T.ConeGeometry(.13,.46,12),mat(T,k%2?0xf7b8d4:0xe87fae,.45));
     petal.position.set(lx+Math.cos(k*1.05)*.17,.52,lz+Math.sin(k*1.05)*.17);petal.rotation.set(Math.sin(k*1.05)*.65,0,-Math.cos(k*1.05)*.65);scene.add(petal);}
    sphere(T,lx,.58,lz,.13,0xffd166);}
  }
  // Young prince model — detailed
  player=new T.Group();scene.add(player);limbs=[];scarfParts=[];
  const skin=mat(T,0xc88755,.65),tunic=new T.MeshStandardMaterial({color:0x146b7d,roughness:.72}),cloth=mat(T,0xf3e3c2,.85);
- const torso=new T.Mesh(new T.CylinderGeometry(.34,.5,1.15,16),tunic);torso.position.y=1.18;torso.castShadow=true;player.add(torso);
- const chest=new T.Mesh(new T.SphereGeometry(.4,18,14),tunic);chest.scale.set(1,.82,.78);chest.position.y=1.62;chest.castShadow=true;player.add(chest);
+ const torso=new T.Mesh(new T.CylinderGeometry(.34,.5,1.15,28),tunic);torso.position.y=1.18;torso.castShadow=true;player.add(torso);
+ const chest=new T.Mesh(new T.SphereGeometry(.4,28,20),tunic);chest.scale.set(1,.82,.78);chest.position.y=1.62;chest.castShadow=true;player.add(chest);
  const sash=new T.Mesh(new T.TorusGeometry(.42,.09,8,22),mat(T,0xe07b2a,.7));sash.rotation.x=Math.PI/2.25;sash.position.y=1.28;player.add(sash);
  const belt=new T.Mesh(new T.CylinderGeometry(.5,.52,.2,16),goldMat(T));belt.position.y=.82;player.add(belt);
  const gem=new T.Mesh(new T.OctahedronGeometry(.13),new T.MeshStandardMaterial({color:0x18c8b8,emissive:0x0a7a70,emissiveIntensity:.9,roughness:.2}));
  gem.position.set(0,1.55,.36);player.add(gem);
- const head=new T.Mesh(new T.SphereGeometry(.37,22,18),skin);head.position.y=2.08;head.castShadow=true;player.add(head);
+ const head=new T.Mesh(new T.SphereGeometry(.37,32,24),skin);head.position.y=2.08;head.castShadow=true;player.add(head);
  for(const sx of[-1,1]){const eye=new T.Mesh(new T.SphereGeometry(.045,8,8),mat(T,0x1a120c,.4));
   eye.position.set(sx*.13,2.14,.34);player.add(eye);
   const ear=new T.Mesh(new T.SphereGeometry(.09,8,8),skin);ear.position.set(sx*.37,2.06,0);player.add(ear);}
- const hair=new T.Mesh(new T.SphereGeometry(.39,20,14,0,Math.PI*2,0,Math.PI*.52),mat(T,0x241610,.9));
+ const hair=new T.Mesh(new T.SphereGeometry(.39,28,20,0,Math.PI*2,0,Math.PI*.52),mat(T,0x241610,.9));
  hair.position.set(0,2.16,-.03);player.add(hair);
- const crownBase=new T.Mesh(new T.CylinderGeometry(.3,.38,.26,14),goldMat(T));crownBase.position.y=2.46;player.add(crownBase);
+ const crownBase=new T.Mesh(new T.CylinderGeometry(.3,.38,.26,24),goldMat(T));crownBase.position.y=2.46;player.add(crownBase);
  for(let i=0;i<7;i++){const a=(i-3)*.42;const spike=new T.Mesh(new T.ConeGeometry(.09,.5-Math.abs(i-3)*.06,7),goldMat(T));
   spike.position.set(Math.sin(a)*.3,2.78-Math.abs(i-3)*.05,Math.cos(a)*.3-.05);spike.rotation.z=-Math.sin(a)*.35;player.add(spike);}
+ for(const sx of[-1,1]){const shoulder=new T.Mesh(new T.SphereGeometry(.22,20,14),goldMat(T));shoulder.scale.set(1,.72,1);shoulder.position.set(sx*.47,1.78,0);shoulder.castShadow=true;player.add(shoulder);}
+ const necklace=new T.Mesh(new T.TorusGeometry(.27,.035,10,32),goldMat(T));necklace.rotation.x=Math.PI/2.35;necklace.position.set(0,1.82,.08);player.add(necklace);
+ for(let i=0;i<7;i++){const a=(i-3)*.34;const bead=new T.Mesh(new T.SphereGeometry(.045,10,8),mat(T,i%2?0x18c8b8:0xffd166,.3,.4));bead.position.set(Math.sin(a)*.27,1.72-Math.cos(a)*.1,.34);player.add(bead);}
+ const nose=new T.Mesh(new T.ConeGeometry(.045,.14,10),skin);nose.rotation.x=Math.PI/2;nose.position.set(0,2.05,.39);player.add(nose);
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const pleat=new T.Mesh(new T.ConeGeometry(.11,.62,8),mat(T,i%2?0xf3e3c2:0xe07b2a,.8));pleat.position.set(Math.cos(a)*.42,.55,Math.sin(a)*.42);pleat.rotation.z=Math.cos(a)*.18;pleat.rotation.x=-Math.sin(a)*.18;player.add(pleat);}
  const crownGem=new T.Mesh(new T.OctahedronGeometry(.12),new T.MeshStandardMaterial({color:0xd82848,emissive:0x7a0a24,emissiveIntensity:.9}));
  crownGem.position.set(0,2.52,.36);player.add(crownGem);
  for(const sx of[-1,1]){
   const arm=new T.Group();arm.position.set(sx*.46,1.68,0);player.add(arm);
-  const upper=new T.Mesh(new T.CylinderGeometry(.11,.13,.62,10),tunic);upper.position.y=-.3;upper.castShadow=true;arm.add(upper);
-  const fore=new T.Mesh(new T.CylinderGeometry(.09,.1,.55,10),skin);fore.position.y=-.85;arm.add(fore);
+  const upper=new T.Mesh(new T.CylinderGeometry(.11,.13,.62,18),tunic);upper.position.y=-.3;upper.castShadow=true;arm.add(upper);
+  const fore=new T.Mesh(new T.CylinderGeometry(.09,.1,.55,18),skin);fore.position.y=-.85;arm.add(fore);
   const hand=new T.Mesh(new T.SphereGeometry(.11,10,8),skin);hand.position.y=-1.16;arm.add(hand);
   const band=new T.Mesh(new T.TorusGeometry(.13,.035,6,14),goldMat(T));band.rotation.x=Math.PI/2;band.position.y=-.62;arm.add(band);
   arm.rotation.z=sx*.14;limbs.push({g:arm,side:sx,arm:true});
   const legG=new T.Group();legG.position.set(sx*.2,.78,0);player.add(legG);
-  const leg=new T.Mesh(new T.CylinderGeometry(.13,.16,.72,10),cloth);leg.position.y=-.36;leg.castShadow=true;legG.add(leg);
+  const leg=new T.Mesh(new T.CylinderGeometry(.13,.16,.72,18),cloth);leg.position.y=-.36;leg.castShadow=true;legG.add(leg);
   const shoe=new T.Mesh(new T.BoxGeometry(.2,.1,.38),mat(T,0x7a3b1e,.7));shoe.position.set(0,-.74,.07);legG.add(shoe);
   const tip=new T.Mesh(new T.ConeGeometry(.08,.24,8),goldMat(T));tip.rotation.x=Math.PI/2.4;tip.position.set(0,-.7,.3);legG.add(tip);
   limbs.push({g:legG,side:sx,arm:false});
@@ -439,23 +483,26 @@ function canvasTexture(T,kind){
 function goldMat(T){return new T.MeshStandardMaterial({color:0xf0b93e,roughness:.28,metalness:.85,emissive:0x442200,emissiveIntensity:.25})}
 function addDome(T,x,y,z,r,color){
  const g=new T.Group();g.position.set(x,y,z);scene.add(g);
- const drum=new T.Mesh(new T.CylinderGeometry(r*.92,r,1.1,24),mat(T,0xe8c68d));drum.position.y=.4;drum.castShadow=true;g.add(drum);
- const dome=new T.Mesh(new T.SphereGeometry(r,32,20,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color,roughness:.38,metalness:.35}));
+ const drum=new T.Mesh(new T.CylinderGeometry(r*.92,r,1.1,40),mat(T,0xe8c68d,.6,.08));drum.position.y=.4;drum.castShadow=true;g.add(drum);
+ const dome=new T.Mesh(new T.SphereGeometry(r,56,32,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color,roughness:.32,metalness:.42}));
  dome.position.y=.9;dome.scale.y=1.25;dome.castShadow=true;g.add(dome);
- for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const rib=new T.Mesh(new T.TorusGeometry(r*1.01,.035,6,24,Math.PI/2),goldMat(T));
+ for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const rib=new T.Mesh(new T.TorusGeometry(r*1.01,.035,8,36,Math.PI/2),goldMat(T));
   rib.position.y=.9;rib.rotation.y=a;rib.rotation.z=0;rib.scale.y=1.25;g.add(rib);}
- const fin=new T.Mesh(new T.ConeGeometry(.22,1.5,10),goldMat(T));fin.position.y=.9+r*1.25+.65;g.add(fin);
+ for(const ry of[-.25,.25,.78]){const carved=new T.Mesh(new T.TorusGeometry(r*.96,.07,10,48),goldMat(T));carved.rotation.x=Math.PI/2;carved.position.y=ry;g.add(carved);}
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const jewel=new T.Mesh(new T.OctahedronGeometry(.09),mat(T,i%2?0x18c8b8:0xd82848,.25,.4));jewel.position.set(Math.cos(a)*r*.98,.25,Math.sin(a)*r*.98);g.add(jewel);}
+ const fin=new T.Mesh(new T.ConeGeometry(.22,1.5,16),goldMat(T));fin.position.y=.9+r*1.25+.65;g.add(fin);
  const orb=new T.Mesh(new T.SphereGeometry(.24,14,12),goldMat(T));orb.position.y=.9+r*1.25+.25;g.add(orb);
  return g;
 }
 function addArch(T,x,y,z,w,h,color){
  const g=new T.Group();g.position.set(x,y,z);scene.add(g);
- const arch=new T.Mesh(new T.TorusGeometry(w/2,.16,10,28,Math.PI),mat(T,color,.55,.15));
+ const arch=new T.Mesh(new T.TorusGeometry(w/2,.16,16,44,Math.PI),mat(T,color,.55,.15));
  arch.position.y=h-w/2;arch.castShadow=true;g.add(arch);
- for(const sx of[-1,1]){const col=new T.Mesh(new T.CylinderGeometry(.17,.22,h-w/2,12),mat(T,0xf3d9a4));
+ for(const sx of[-1,1]){const col=new T.Mesh(new T.CylinderGeometry(.17,.22,h-w/2,22),mat(T,0xf3d9a4));
   col.position.set(sx*w/2,(h-w/2)/2,0);col.castShadow=true;g.add(col);
   const cap=new T.Mesh(new T.BoxGeometry(.55,.28,.55),goldMat(T));cap.position.set(sx*w/2,h-w/2,0);g.add(cap);}
- const key=new T.Mesh(new T.SphereGeometry(.24,12,10),goldMat(T));key.position.y=h+.05;g.add(key);
+ const innerArch=new T.Mesh(new T.TorusGeometry(w/2-.28,.07,10,40,Math.PI),goldMat(T));innerArch.position.y=h-w/2;g.add(innerArch);
+ const key=new T.Mesh(new T.SphereGeometry(.24,18,14),goldMat(T));key.position.y=h+.05;g.add(key);
  return g;
 }
 function addFlag(T,x,y,z,color,scale=1){
@@ -469,14 +516,14 @@ function addFlag(T,x,y,z,color,scale=1){
 }
 function addTree(T,x,z,s=1){
  const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
- const trunk=new T.Mesh(new T.CylinderGeometry(.18,.34,2.8,9),mat(T,0x5d3a20));trunk.position.y=1.4;trunk.castShadow=true;g.add(trunk);
+ const trunk=new T.Mesh(new T.CylinderGeometry(.18,.36,2.8,16),mat(T,0x5d3a20,.9));trunk.position.y=1.4;trunk.castShadow=true;g.add(trunk);
  for(let i=0;i<4;i++){const br=new T.Mesh(new T.CylinderGeometry(.07,.13,1.5,7),mat(T,0x5d3a20));
   br.position.set(Math.cos(i*1.7)*.45,2.9,Math.sin(i*1.7)*.45);br.rotation.z=Math.cos(i*1.7)*.7;br.rotation.x=Math.sin(i*1.7)*.7;g.add(br);}
  const cols=[0x2e6b3e,0x3f7d43,0x5c8f45,0x2a5d46];
- [[0,3.9,0,1.55],[.85,3.35,.25,1.05],[-.8,3.45,-.2,1.1],[.15,4.65,-.35,1.05],[-.3,3.2,.75,.9]].forEach((v,i)=>{
+ [[0,3.9,0,1.55],[.85,3.35,.25,1.05],[-.8,3.45,-.2,1.1],[.15,4.65,-.35,1.05],[-.3,3.2,.75,.9],[1.15,4.05,-.45,.78],[-1.15,4.1,.45,.82],[.45,3.05,.95,.72],[-.55,4.85,.25,.75]].forEach((v,i)=>{
   const m=new T.Mesh(new T.IcosahedronGeometry(v[3],2),new T.MeshStandardMaterial({color:cols[i%4],roughness:.95,flatShading:true}));
   m.position.set(v[0],v[1],v[2]);m.castShadow=true;g.add(m);});
- for(let i=0;i<10;i++){const f=new T.Mesh(new T.SphereGeometry(.09,8,8),mat(T,i%2?0xffb7d5:0xffd166));
+ for(let i=0;i<18;i++){const f=new T.Mesh(new T.SphereGeometry(.09,10,8),mat(T,i%2?0xffb7d5:0xffd166));
   const a=i*2.4;f.position.set(Math.cos(a)*1.35,3.3+Math.sin(i)*.8,Math.sin(a)*1.35);g.add(f);}
  return g;
 }
@@ -543,11 +590,15 @@ function buildScenery(T){
  // Glowing windows
  for(let x=-13.5;x<=13.5;x+=3){if(Math.abs(x)<2)continue;
   const win=new T.Mesh(new T.PlaneGeometry(1.25,2.1),new T.MeshStandardMaterial({color:0xffc36b,emissive:0xff8c2e,emissiveIntensity:1.15,roughness:.3}));
-  win.position.set(x,7.6,-23.92);scene.add(win);
+  win.position.set(x,7.6,-23.92);scene.add(win);windowMats.push(win.material);
   const frame=new T.Mesh(new T.TorusGeometry(.72,.07,6,20,Math.PI),goldMat(T));frame.position.set(x,8.62,-23.9);scene.add(frame);}
  // Palace steps
  for(let i=0;i<5;i++){const st=new T.Mesh(new T.BoxGeometry(13-i*1.1,.32,1.05),mat(T,i%2?0xd8ae77:0xc99a63));
   st.position.set(0,.16+i*.3,-21.6+i*.82);st.receiveShadow=st.castShadow=true;scene.add(st);}
+ for(const sx of[-1,1])for(let i=0;i<6;i++){const bal=new T.Mesh(new T.SphereGeometry(.24,18,14),goldMat(T));bal.position.set(sx*(6.2-i*.28),.75+i*.3,-21.6+i*.82);bal.castShadow=true;scene.add(bal);
+  const post=new T.Mesh(new T.CylinderGeometry(.11,.14,.75,14),mat(T,0xe8c68d,.55));post.position.set(sx*(6.2-i*.28),.38+i*.3,-21.6+i*.82);scene.add(post);}
+ // Scattered carved rocks
+ for(let i=0;i<18;i++){const a=i*2.39,r=17+(i%4)*2.4;const rock=new T.Mesh(new T.DodecahedronGeometry(.42+(i%3)*.22,1),mat(T,i%2?0x8f7a63:0xa68a68,.95));rock.position.set(Math.cos(a)*r,.3,Math.sin(a)*r*.78+3);rock.rotation.set(i,i*2.1,i*.7);rock.castShadow=rock.receiveShadow=true;scene.add(rock);}
  // Side wings extra domes + arches + flags
  for(const side of[-1,1]){addDome(T,side*13,6.4,-14,3.4,side<0?0x1a7a7d:0xc96a35);
   for(let i=0;i<3;i++)addArch(T,side*13+(i-1)*3.6,.4,-9.85,2.1,4.2,0xe8c68d);
@@ -560,6 +611,7 @@ function buildScenery(T){
   const post=new T.Mesh(new T.CylinderGeometry(.07,.1,2.7,8),mat(T,0x5d3a20));post.position.set(x,1.35,5);post.castShadow=true;scene.add(post);
   const lamp=new T.Mesh(new T.SphereGeometry(.27,14,12),new T.MeshStandardMaterial({color:0xffd98a,emissive:0xff9a2e,emissiveIntensity:2.2}));
   lamp.position.set(x,2.95,5);scene.add(lamp);
+  if(Math.abs(x)%10===0){const pl=new T.PointLight(0xffa63e,14,13,1.9);pl.position.set(x,3,5);scene.add(pl);lanternLights.push({light:pl,phase:x});}
   const cap=new T.Mesh(new T.ConeGeometry(.45,.4,8),goldMat(T));cap.position.set(x,3.32,5);scene.add(cap);}
  // Trees, bushes, peacocks
  [[-18,-6,1.15],[18,-6,1.1],[-18,10,1],[18,17,1.2],[-12,17,1.05],[7,18,.95],[-7,-12,.9],[16,-13,1]].forEach(v=>addTree(T,v[0],v[1],v[2]));
@@ -584,10 +636,10 @@ function buildScenery(T){
 function addNPC(T,name,x,y,z,color){
  const g=new T.Group();g.position.set(x,y,z);scene.add(g);
  const skin=mat(T,0xc58a61,.65);
- const robe=new T.Mesh(new T.CylinderGeometry(.36,.58,1.35,16),mat(T,color,.8));robe.position.y=.95;robe.castShadow=true;g.add(robe);
+ const robe=new T.Mesh(new T.CylinderGeometry(.36,.58,1.35,28),mat(T,color,.8));robe.position.y=.95;robe.castShadow=true;g.add(robe);
  const chest=new T.Mesh(new T.SphereGeometry(.4,18,14),mat(T,color,.8));chest.scale.set(1,.8,.78);chest.position.y=1.55;g.add(chest);
  const sash=new T.Mesh(new T.TorusGeometry(.42,.08,8,22),goldMat(T));sash.rotation.x=Math.PI/2.3;sash.position.y=1.25;g.add(sash);
- const head=new T.Mesh(new T.SphereGeometry(.34,20,16),skin);head.position.y=2.02;head.castShadow=true;g.add(head);
+ const head=new T.Mesh(new T.SphereGeometry(.34,30,22),skin);head.position.y=2.02;head.castShadow=true;g.add(head);
  for(const sx of[-1,1]){const eye=new T.Mesh(new T.SphereGeometry(.04,8,8),mat(T,0x1a120c));eye.position.set(sx*.12,2.08,.31);g.add(eye);
   const arm=new T.Mesh(new T.CylinderGeometry(.1,.12,.95,10),mat(T,color,.8));
   arm.position.set(sx*.47,1.22,0);arm.rotation.z=sx*.18;arm.castShadow=true;g.add(arm);
@@ -698,7 +750,9 @@ function animateScenery(dt,now,moving){
   if(r.glint){r.mesh.material.opacity=.26+Math.sin(t*2.2)*.1;}
   else{const k=1+((t*.45+r.phase)%1)*1.9;r.mesh.scale.set(k,k,1);r.mesh.material.opacity=.5*(1-((t*.45+r.phase)%1));}
  }
- if(waterMesh)waterMesh.material.emissiveIntensity=.3+Math.sin(t*1.6)*.12;
+ if(waterUniforms)waterUniforms.uTime.value=t;
+ for(const l of lanternLights)l.light.intensity=13+Math.sin(t*7+l.phase)*2.2+Math.sin(t*13+l.phase*2)*1.1;
+ windowMats.forEach((m,i)=>m.emissiveIntensity=1.05+Math.sin(t*1.7+i)*.18);
  if(sunSprite)sunSprite.material.opacity=.28+Math.sin(t*.8)*.06;
  for(const pc of peacocks){
   pc.tail.rotation.x=Math.sin(t*1.4+pc.phase)*.05;
@@ -724,6 +778,15 @@ function animateScenery(dt,now,moving){
  });
 }
 
+function applyQuality(){
+ if(!renderer)return;
+ const names=["Low","High","Ultra"];
+ renderer.setPixelRatio(qualityLevel===0?1:qualityLevel===1?1.5:Math.min(devicePixelRatio||1,2));
+ renderer.shadowMap.enabled=true;
+ if(sunLight){const res=qualityLevel===0?1024:qualityLevel===1?2048:Math.min(4096,renderer.capabilities.maxTextureSize||2048);
+  if(sunLight.shadow.mapSize.x!==res){sunLight.shadow.mapSize.set(res,res);if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}}}
+ $("quality").textContent="Graphics: "+names[qualityLevel];
+}
 function update(dt,now){
  shotCooldown=Math.max(0,shotCooldown-dt);
  if(three&&player){
@@ -770,8 +833,8 @@ function update(dt,now){
  fpsTime+=dt;
  if(fpsTime>2){
   const fps=fpsFrames/fpsTime;
-  if(fps<28&&qualityLevel>0){qualityLevel--;if(renderer){renderer.setPixelRatio(qualityLevel===0?1:1.35);renderer.shadowMap.enabled=qualityLevel>0;}$("quality").textContent="Graphics: "+(qualityLevel===0?"Low":"Medium");}
-  else if(fps>52&&qualityLevel<2){qualityLevel++;if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,qualityLevel===2?2:1.5));renderer.shadowMap.enabled=true;}$("quality").textContent="Graphics: "+(qualityLevel===2?"Ultra":"High")}
+  if(fps<45&&qualityLevel>0){qualityLevel--;applyQuality();}
+  else if(fps>57&&qualityLevel<2){qualityLevel++;applyQuality();}
   fpsFrames=0;fpsTime=0;
  }
 }
