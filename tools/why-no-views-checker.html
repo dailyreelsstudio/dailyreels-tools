@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Why My Video Got No Views? Free Views Checker — Nightmare Tools</title>
-<meta name="description" content="Video stuck at low views? Enter views, likes, retention, hook, title and hashtags — get a score, the real reasons, and exact fixes. Free, no signup, runs in your browser.">
+<meta name="description" content="Paste your video link only. Tool auto-fetches public title, author and thumbnail, then tells why views are low and how to fix. Free, no signup.">
 <link rel="canonical" href="https://nightmarestudio.pages.dev/tools/why-no-views-checker.html">
 <meta property="og:title" content="Why My Video Got No Views? Free Views Checker — Nightmare Tools">
 <meta property="og:description" content="Diagnose low views on Reels, Shorts and TikTok: score, reasons and fixes from your real numbers.">
@@ -36,9 +36,17 @@
 
 <main class="wrap">
 <h1 class="page">Why My Video Got No Views?</h1>
-<p class="lede">Video stuck at 50, 200 or 0 views? Enter your real numbers below. This checker scores your hook, retention, packaging and engagement, then tells you the most likely reasons — and exactly what to fix in the next video. 100% in your browser, nothing is uploaded.</p>
+<p class="lede"><b>Only paste your video link.</b> Tool khud public details layega — title/caption, channel/author, thumbnail, hashtags — phir batayega views kyun nahi aaye aur fix kya hai. YouTube, TikTok, Instagram Reels link chalega.</p>
 
 <div class="tool">
+<h2 style="margin:0 0 4px;font-size:1.25rem">Paste video link 👇</h2>
+<label for="videoUrl">YouTube / Instagram Reel / TikTok link</label>
+<input type="url" id="videoUrl" placeholder="https://www.instagram.com/reel/…  or  https://youtube.com/shorts/…" style="font-size:1.05rem;padding:14px">
+<button class="btn" id="fetchBtn" type="button" style="font-size:1.05rem">Check karo — views kyun nahi aaye?</button>
+<div id="fetchMsg" class="msg" style="display:none"></div>
+<div id="foundBox" style="display:none;margin-top:18px"></div>
+<details id="manualBox" style="margin-top:22px"><summary style="cursor:pointer;font-weight:700">Optional: analytics numbers khud add karo (link se na mile to)</summary>
+<div style="margin-top:14px">
 <h2 style="margin:0 0 4px;font-size:1.15rem">1 · Your video</h2>
 <div class="row">
 <div><label for="platform">Platform</label>
@@ -129,6 +137,7 @@
 
 <button class="btn" id="checkBtn">Diagnose my video</button>
 <button class="btn secondary" id="exampleBtn" type="button">Fill an example</button>
+</div></details>
 
 <div id="results" style="display:none;margin-top:24px">
 <div class="stats">
@@ -202,6 +211,62 @@ function $(id){return document.getElementById(id);}
 function num(id){var v=parseFloat($(id).value);return isNaN(v)?null:v;}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function pct(n){return (Math.round(n*10)/10)+"%";}
+
+
+function detectPlatform(u){
+ if(/youtube\.com|youtu\.be/i.test(u)) return /shorts\//i.test(u)?"shorts":"youtube";
+ if(/instagram\.com/i.test(u)) return "reels";
+ if(/tiktok\.com/i.test(u)) return "tiktok";
+ return "reels";
+}
+function ytId(u){var m=u.match(/(?:shorts\/|watch\?v=|youtu\.be\/|embed\/)([\w-]{6,})/);return m?m[1]:null;}
+function igCode(u){var m=u.match(/instagram\.com\/(?:reel|p|tv)\/([\w-]+)/i);return m?m[1]:null;}
+async function fetchJson(url){var c=new AbortController();var t=setTimeout(function(){c.abort();},9000);
+ try{var r=await fetch(url,{signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error(r.status);return await r.json();}
+ catch(e){clearTimeout(t);throw e;}}
+$("fetchBtn").addEventListener("click",async function(){
+ var u=$("videoUrl").value.trim(), msg=$("fetchMsg"), btn=this;
+ if(!/^https?:\/\//i.test(u)){msg.style.display="block";msg.className="msg bad";msg.textContent="Pehle sahi video link paste karo.";return;}
+ btn.disabled=true;btn.textContent="Checking… details la raha hu";
+ msg.style.display="block";msg.className="msg warn";msg.textContent="Link check ho raha hai…";
+ var plat=detectPlatform(u);$("platform").value=plat;
+ var data=null,source="";
+ var endpoints=[];
+ if(plat==="shorts"||plat==="youtube")endpoints=[["YouTube oEmbed","https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(u)],["noembed","https://noembed.com/embed?url="+encodeURIComponent(u)]];
+ else if(plat==="tiktok")endpoints=[["TikTok oEmbed","https://www.tiktok.com/oembed?url="+encodeURIComponent(u)],["noembed","https://noembed.com/embed?url="+encodeURIComponent(u)]];
+ else endpoints=[["noembed","https://noembed.com/embed?url="+encodeURIComponent(u)]];
+ for(var i=0;i<endpoints.length;i++){try{var d=await fetchJson(endpoints[i][1]);if(d&&(d.title||d.author_name)){data=d;source=endpoints[i][0];break;}}catch(e){}}
+ var title=data?(data.title||""):"", author=data?(data.author_name||""):"";
+ var thumb=data?(data.thumbnail_url||""):"";
+ if(!thumb&&ytId(u))thumb="https://i.ytimg.com/vi/"+ytId(u)+"/hqdefault.jpg";
+ if(!thumb&&igCode(u))thumb="https://www.instagram.com/p/"+igCode(u)+"/media/?size=l";
+ var tags=(title.match(/#[\w]+/g)||[]);
+ // auto-fill manual fields so full diagnose can also run
+ if(title){$("title").value=title;$("hook").value=title.replace(/#[\w]+/g,"").trim();}
+ if(tags.length)$("hashtags").value=tags.join(" ");
+ var platName={shorts:"YouTube Shorts",youtube:"YouTube",reels:"Instagram Reels",tiktok:"TikTok"}[plat];
+ var found='<h3 style="margin:0 0 10px">Tool ne khud ye details nikali</h3>';
+ if(thumb)found+='<img src="'+esc(thumb)+'" alt="Video thumbnail" style="max-width:280px;width:100%;border-radius:12px;display:block;margin-bottom:12px" onerror="this.style.display=\'none\'">';
+ found+='<ul style="margin:0 0 8px 20px;color:var(--muted)">';
+ found+='<li><b>Platform:</b> '+esc(platName)+'</li>';
+ found+='<li><b>Title / caption:</b> '+(title?esc(title):'Public link se nahi mila (Instagram aksar block karta hai)')+'</li>';
+ found+='<li><b>Channel / author:</b> '+(author?esc(author):'Nahi mila')+'</li>';
+ found+='<li><b>Hashtags mile:</b> '+(tags.length?esc(tags.join(" ")):'Koi nahi')+'</li>';
+ found+='<li><b>Source:</b> '+(source?esc(source):'Sirf link structure')+'</li>';
+ found+='<li><b>Views / likes / retention:</b> Ye numbers public link se browser me nahi milte — ye sirf tumhare analytics me hote hain. Neeche optional box me daloge to report aur pakki hogi.</li></ul>';
+ $("foundBox").innerHTML=found;$("foundBox").style.display="block";
+ if(title){
+   msg.className="msg ok";msg.textContent="Details mil gayi. Neeche report dekho — views kyun ruke, sabse badi wajah ke saath.";
+   // neutral defaults so missing private numbers don't fake-blame
+   if(!$("views").value)$("views").value=0;
+   diagnose();
+ }else{
+   msg.className="msg warn";msg.textContent="Is platform ne public details nahi di (Instagram/TikTok aksar aisa karte hain). Thumbnail upar dikha diya hai. Pakki report ke liye neeche optional box kholo aur sirf views + retention daal do — baaki tool khud samjhega.";
+   $("manualBox").open=true;
+ }
+ btn.disabled=false;btn.textContent="Check karo — views kyun nahi aaye?";
+});
+$("videoUrl").addEventListener("keydown",function(e){if(e.key==="Enter")$("fetchBtn").click();});
 
 $("exampleBtn").addEventListener("click",function(){
   var ex={platform:"reels",niche:"cafe food",followers:850,views:214,hours:30,length:38,
