@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mahabharat: Path of Dharma — Chapter 1</title>
+<style>
+:root{--gold:#f5c76b;--ink:#20150e;--panel:rgba(27,19,15,.91)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151d29;color:#fff;font-family:Georgia,serif}
+button{font:inherit;cursor:pointer;color:#fff;border:1px solid #d5a64f;background:linear-gradient(135deg,#87521e,#c18a36);border-radius:9px;padding:12px 19px}
+button:active{transform:scale(.97)}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%;touch-action:none}
+#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,rgba(74,47,29,.64),rgba(8,13,23,.97)),linear-gradient(120deg,#172a38,#51331e)}
+.menu-card{width:min(92%,540px);padding:34px 24px;border:1px solid #d3a452;border-radius:18px;background:rgba(20,17,16,.88);box-shadow:0 15px 70px #000}
+h1{font-size:clamp(32px,7vw,58px);color:#f4cd7d;margin:0 0 5px;text-shadow:0 3px 15px #9c541e}
+.subtitle{letter-spacing:5px;color:#f8e8c4;margin-bottom:22px}
+.menu-card p{line-height:1.6;color:#ead9bd}
+.menu-buttons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0}
+#how{display:none;text-align:left;padding:15px;margin-top:12px;border-top:1px solid #98713e;color:#eee0c7;line-height:1.65}
+#hud{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}
+.hud-panel{position:absolute;top:12px;left:12px;padding:10px 13px;background:var(--panel);border:1px solid #b78a49;border-radius:9px;max-width:min(75vw,310px);font-size:13px;line-height:1.5}
+#rightHud{left:auto;right:12px;text-align:right}
+#save{color:#a8e6a0}
+#quest{color:#ffe0a0}
+#message{position:absolute;top:27%;left:50%;transform:translateX(-50%);padding:10px 17px;border-radius:9px;background:#1c1714dd;border:1px solid #c99c53;display:none;text-align:center;max-width:90%;font-size:15px}
+#dialogue{display:none;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:min(92%,700px);padding:17px;background:rgba(23,17,14,.95);border:1px solid #d0a04f;border-radius:12px;pointer-events:auto}
+#speaker{color:#f4c66d;font-size:18px;margin-bottom:6px}
+#words{line-height:1.5}
+#hindi{color:#f0d8ac;margin-top:5px;font-size:14px}
+#dialogue button{float:right;margin-top:10px}
+#controls{display:none;position:fixed;inset:0;z-index:8;pointer-events:none}
+#joystick{position:absolute;bottom:25px;left:24px;width:116px;height:116px;border:2px solid #ffffff77;border-radius:50%;background:#ffffff1c;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:43px;height:43px;left:35px;top:35px;border-radius:50%;background:#e8bd70bb;border:1px solid #fff}
+#shoot{position:absolute;right:24px;bottom:32px;pointer-events:auto;width:80px;height:80px;border-radius:50%;font-size:13px;padding:5px}
+#interact{position:absolute;right:25px;bottom:125px;pointer-events:auto}
+#pause{position:absolute;right:12px;top:85px;pointer-events:auto}
+#aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:24px monospace;color:#ffe5a6;text-shadow:0 0 5px #000;display:none}
+#wind{position:absolute;left:50%;top:calc(50% + 25px);transform:translateX(-50%);font:12px Arial;color:#fff;background:#1119;padding:4px 8px;border-radius:5px;display:none}
+#startError{display:none;color:#ffb1a5;background:#401d1d;padding:10px;border-radius:8px;margin-top:10px;overflow-wrap:anywhere}
+#fallbackNote{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:11px Arial;color:#ffffff88;display:none}
+#pausePanel{display:none;position:fixed;z-index:15;inset:0;background:#090b10d9;align-items:center;justify-content:center;text-align:center}
+#pausePanel>div{padding:25px;background:#241a14;border:1px solid #c99b50;border-radius:12px}
+#toast{position:fixed;z-index:30;bottom:12px;left:50%;transform:translateX(-50%);background:#17120eea;border:1px solid #c69b55;border-radius:8px;padding:8px 14px;display:none;font-size:13px}
+@media(min-width:800px){#controls{display:none!important}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="menu">
+ <div class="menu-card">
+  <h1>MAHABHARAT</h1>
+  <div class="subtitle">PATH OF DHARMA</div>
+  <p><b>CHAPTER 1 — THE PRINCE OF HASTINAPUR</b></p>
+  <p>Explore the royal palace, meet the great elders, gather sacred flowers and prove your skill in the royal archery trials.</p>
+  <div class="menu-buttons">
+   <button id="newGame">NEW JOURNEY</button>
+   <button id="continueGame">CONTINUE</button>
+   <button id="howButton">HOW TO PLAY</button>
+  </div>
+  <div id="how">
+   <b>Desktop:</b> WASD to move, mouse drag to look, E to interact, click or Space to shoot during archery.<br>
+   <b>Mobile:</b> Use the left joystick to move, drag the screen to look, and use the buttons to interact and shoot.<br>
+   Explore the palace courtyard, speak with Bhishma and Kunti, train with Drona, collect ten flowers and discover the hidden golden lotus.<br>
+   Archery: aim with the camera, watch the wind indicator, and release arrows at moving targets.
+  </div>
+  <div id="startError"></div>
+ </div>
+</div>
+
+<div id="hud">
+ <div class="hud-panel">
+  <b>HASTINAPUR</b><br>
+  <span id="chapter">Chapter 1 · The Prince of Hastinapur</span><br>
+  <span id="quest">Quest: Explore the palace courtyard</span><br>
+  <span id="save">● Not saved yet</span>
+ </div>
+ <div class="hud-panel" id="rightHud">
+  <span id="dharma">Dharma: 50</span><br>
+  <span id="score">Score: 0</span><br>
+  <span id="flowers">Flowers: 0 / 10</span><br>
+  <span id="quality">Graphics: High</span>
+ </div>
+ <div id="message"></div>
+ <div id="dialogue">
+  <div id="speaker"></div><div id="words"></div><div id="hindi"></div>
+  <button id="nextDialogue">Continue ▸</button>
+ </div>
+ <button id="pause">Ⅱ Pause</button>
+</div>
+
+<div id="controls">
+ <div id="joystick"><div id="stick"></div></div>
+ <button id="shoot">RELEASE<br>ARROW</button>
+ <button id="interact">INTERACT</button>
+</div>
+<div id="aim">＋</div><div id="wind"></div>
+<div id="fallbackNote">Compatibility graphics mode · gameplay remains available</div>
+
+<div id="pausePanel">
+ <div><h2>Journey Paused</h2><p>Your progress is saved automatically.</p>
+ <button id="resume">RESUME</button> <button id="soundToggle">SOUND: ON</button><br><br>
+ <button id="backMenu">RETURN TO MENU</button></div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const safe=(fn,fallback=null)=>{try{return fn()}catch(e){console.warn(e);return fallback}};
+const SAVE_KEY="mahabharat_path_dharma_ch1_preview_v3";
+
+let state={
+ started:false,stage:"courtyard",x:0,z:0,flowers:0,golden:false,
+ dharma:50,score:0,archeryLevel:1,hits:0,trial:false,
+ metBhishma:false,metKunti:false,metDrona:false,completed:false
+};
+let three=false,scene,camera,renderer,player,clock,last=0;
+let keys={},yaw=0,pitch=-0.08,moveX=0,moveZ=0;
+let audio=null,soundOn=true,paused=false;
+let targets=[],arrows=[],pickups=[],npcs=[];
+let wind=0,windTimer=0,shotCooldown=0;
+let dialogueQueue=[],dialogueDone=null;
+let fallbackCanvas,fctx;
+let fpsFrames=0,fpsTime=0,qualityLevel=2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function showToast(t){
+ $("toast").textContent=t;$("toast").style.display="block";
+ clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$("toast").style.display="none",2300);
+}
+function showError(t){
+ $("startError").style.display="block";
+ $("startError").textContent="Starting notice: "+t;
+}
+function saveGame(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+  $("save").textContent="● Progress saved";
+ }catch(e){
+  $("save").textContent="● Session only";
+  console.warn("Storage unavailable",e);
+ }
+}
+function loadGame(){
+ try{
+  const s=localStorage.getItem(SAVE_KEY);
+  if(!s)return false;
+  const p=JSON.parse(s);
+  if(p&&typeof p==="object"){state={...state,...p};return true}
+ }catch(e){console.warn("Save unavailable",e)}
+ return false;
+}
+function updateHUD(){
+ $("dharma").textContent="Dharma: "+state.dharma;
+ $("score").textContent="Score: "+state.score;
+ $("flowers").textContent="Flowers: "+state.flowers+" / 10";
+ let q={
+  courtyard:"Explore the palace. Speak with Bhishma and Kunti.",
+  training:"Meet Drona and complete the archery training.",
+  garden:"Collect ten sacred flowers. Find the hidden golden lotus.",
+  trial:"Face the Grand Trial and prove your mastery.",
+  ending:"The trial is complete. Choose the path of Dharma."
+ };
+ $("quest").textContent="Quest: "+(q[state.stage]||q.courtyard);
+}
+function initAudio(){
+ if(!soundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audio)audio=new AC();
+  if(audio.state==="suspended")audio.resume().catch(()=>{});
+ }catch(e){console.warn("Audio unavailable",e)}
+}
+function tone(freq=440,duration=.12,type="sine",volume=.035){
+ if(!audio||!soundOn)return;
+ try{
+  const o=audio.createOscillator(),g=audio.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(volume,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);
+ }catch(e){}
+}
+function speak(text){
+ try{
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="hi-IN";u.rate=.88;u.volume=soundOn?0.8:0;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+function say(speaker,english,hindi,callback){
+ dialogueQueue.push({speaker,english,hindi,callback});
+ if($("dialogue").style.display!=="block")nextLine();
+}
+function nextLine(){
+ if(!dialogueQueue.length){
+  $("dialogue").style.display="none";
+  if(dialogueDone){const f=dialogueDone;dialogueDone=null;f()}
+  return;
+ }
+ const d=dialogueQueue.shift();
+ $("speaker").textContent=d.speaker;
+ $("words").textContent=d.english;
+ $("hindi").textContent=d.hindi||"";
+ $("dialogue").style.display="block";
+ speak(d.hindi||d.english);
+ if(d.callback)dialogueDone=d.callback;
+ saveGame();
+}
+$("nextDialogue").onclick=()=>nextLine();
+
+function beginGame(continueMode){
+ // Critical: start the playable interface before attempting optional systems.
+ try{
+  if(continueMode)loadGame();
+  else{
+   state={started:true,stage:"courtyard",x:0,z:0,flowers:0,golden:false,
+    dharma:50,score:0,archeryLevel:1,hits:0,trial:false,
+    metBhishma:false,metKunti:false,metDrona:false,completed:false};
+  }
+  state.started=true;
+  $("menu").style.display="none";
+  $("hud").style.display="block";
+  $("controls").style.display=innerWidth<800?"block":"none";
+  $("startError").style.display="none";
+  updateHUD();
+  initAudio();
+  saveGame();
+  safe(()=>startRenderer());
+  if(!three)showToast("The journey begins!");
+  if(!continueMode)intro();
+  else showToast("Welcome back to Hastinapur.");
+  requestAnimationFrame(loop);
+ }catch(e){
+  console.error("Start handler error",e);
+  showError(e?.message||String(e));
+  // Last-resort playable canvas mode.
+  try{
+   $("menu").style.display="none";$("hud").style.display="block";
+   $("controls").style.display=innerWidth<800?"block":"none";
+   startFallback();requestAnimationFrame(loop);
+  }catch(f){showError("Unable to start: "+f.message)}
+ }
+}
+$("newGame").addEventListener("click",()=>beginGame(false));
+$("continueGame").addEventListener("click",()=>beginGame(true));
+$("howButton").onclick=()=>{$("how").style.display=$("how").style.display==="block"?"none":"block"};
+
+function intro(){
+ say("Bhishma Pitamah","Welcome, young prince. Hastinapur is not merely a kingdom. It is a responsibility.","स्वागत है, राजकुमार। हस्तिनापुर केवल राज्य नहीं, एक जिम्मेदारी है।");
+ say("Kunti","Strength is valuable, but compassion gives strength its purpose.","बल महत्वपूर्ण है, पर करुणा ही बल को उद्देश्य देती है।");
+ say("Bhishma Pitamah","Walk through the courtyard. Listen, observe, and learn before you act.","प्रांगण में जाओ। कर्म करने से पहले देखो, सुनो और सीखो।");
+ showToast("Explore with WASD or the joystick.");
+ saveGame();
+}
+
+async function startRenderer(){
+ if(three)return;
+ try{
+  let THREE;
+  try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")}
+  catch(first){
+   console.warn("Primary Three.js CDN failed; trying fallback CDN",first);
+   THREE=await import("https://unpkg.com/three@0.160.0/build/three.module.js");
+  }
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xf1bd78);
+  scene.fog=new THREE.Fog(0xe9b77b,28,100);
+  camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);
+  camera.position.set(0,3,7);
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  $("game").innerHTML="";$("game").appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xffe4b5,0x57402c,2.1));
+  const sun=new THREE.DirectionalLight(0xffe0a5,2.3);
+  sun.position.set(-15,25,10);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+  buildWorld(THREE);
+  three=true;
+  $("fallbackNote").style.display="none";
+  showToast("Hastinapur awaits, young prince.");
+ }catch(e){
+  console.error("Three.js failed; using compatibility mode",e);
+  startFallback();
+  showToast("Compatibility graphics enabled.");
+ }
+}
+function mat(T,color,rough=.8,metal=0){
+ return new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+}
+function box(T,x,y,z,sx,sy,sz,color){
+ const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),mat(T,color));
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function sphere(T,x,y,z,r,color){
+ const m=new T.Mesh(new T.SphereGeometry(r,14,12),mat(T,color));
+ m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
+}
+function buildWorld(T){
+ const floor=new T.Mesh(new T.PlaneGeometry(130,130),mat(T,0xb98a53));
+ floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ // Palace courtyard walls and monumental entrance
+ box(T,0,3,-24,48,6,1.4,0xd6ad76);
+ box(T,-24,3,0,1.4,6,48,0xc9a16d);
+ box(T,24,3,0,1.4,6,48,0xc9a16d);
+ box(T,0,7,-24,48,.5,1.8,0x8c552b);
+ // Palace wings
+ for(let side of [-1,1]){
+  box(T,side*13,3,-14,13,6,8,0xc28d54);
+  box(T,side*13,6.3,-14,13,.5,8,0xe5c28a);
+  for(let i=0;i<5;i++){
+   const p=sphere(T,side*(8+i*2.4),4,-9,.9,0xe8c68d);
+   p.scale.set(.65,1.9,.65);
+  }
+  const dome=new T.Mesh(new T.SphereGeometry(3,24,16,0,Math.PI*2,0,Math.PI/2),mat(T,0xb66b35));
+  dome.position.set(side*13,6,-14);scene.add(dome);
+ }
+ // Pillars, archways and decorative trim
+ for(let x=-9;x<=9;x+=3){
+  const pillar=new T.Mesh(new T.CylinderGeometry(.28,.38,4.5,12),mat(T,0xf0d09a));
+  pillar.position.set(x,2.25,-18);pillar.castShadow=true;scene.add(pillar);
+  sphere(T,x,4.65,-18,.48,0xc18a42);
+ }
+ // Trees and garden
+ for(let i=0;i<18;i++){
+  const x=((i*17)%37)-18,z=((i*13)%33)-9;
+  if(Math.abs(x)<5&&z>-6)continue;
+  const trunk=new T.Mesh(new T.CylinderGeometry(.22,.35,2.6,8),mat(T,0x694128));
+  trunk.position.set(x,1.3,z);scene.add(trunk);
+  sphere(T,x,3,z,1.4,i%2?0x39714a:0x477b4a);
+  sphere(T,x+.6,3.5,z,.7,0x668b4b);
+ }
+ // Lotus pond
+ const pond=new T.Mesh(new T.CylinderGeometry(7,7,.22,48),mat(T,0x387d83,.22,.3));
+ pond.position.set(12,.12,10);scene.add(pond);
+ const water=new T.Mesh(new T.CircleGeometry(6.7,48),new T.MeshStandardMaterial({color:0x62b4b4,roughness:.16,metalness:.3,transparent:true,opacity:.83}));
+ water.rotation.x=-Math.PI/2;water.position.set(12,.25,10);scene.add(water);
+ for(let i=0;i<14;i++){
+  const a=i*2.4,r=2+(i%4)*.85;
+  const pad=new T.Mesh(new T.CircleGeometry(.48,16),mat(T,0x367b49));
+  pad.rotation.x=-Math.PI/2;pad.position.set(12+Math.cos(a)*r,.31,10+Math.sin(a)*r);scene.add(pad);
+  if(i%3===0)sphere(T,12+Math.cos(a)*r,.55,10+Math.sin(a)*r,.22,0xe8a7cb);
+ }
+ // Young prince model
+ player=new T.Group();scene.add(player);
+ const body=new T.Mesh(new T.CylinderGeometry(.35,.48,1.2,12),mat(T,0x247a8b));
+ body.position.y=1.1;player.add(body);
+ const head=sphere(T,0,2,0,.38,0xc88755);head.castShadow=true;
+ const crown=new T.Mesh(new T.CylinderGeometry(.2,.36,.55,8),mat(T,0xe3ae38,.35,.55));
+ crown.position.y=2.48;player.add(crown);
+ sphere(T,0,2.8,0,.09,0xf6dc7a);
+ const scarf=new T.Mesh(new T.BoxGeometry(.22,.13,1.4),mat(T,0xd64d32));
+ scarf.position.set(.35,1.65,.2);scarf.rotation.x=.3;player.add(scarf);
+ const bow=new T.Mesh(new T.TorusGeometry(.65,.045,8,24,Math.PI),mat(T,0x7a421e));
+ bow.position.set(-.45,1.5,.1);bow.rotation.z=Math.PI/2;player.add(bow);
+ for(let side of [-1,1]){
+  const leg=new T.Mesh(new T.CylinderGeometry(.12,.15,.7,8),mat(T,0x5c4939));
+  leg.position.set(side*.2,.35,0);player.add(leg);
+ }
+ // NPCs
+ addNPC(T,"Bhishma", -7,0,-3,0xe0d5bc);
+ addNPC(T,"Kunti",7,0,-3,0x9e4355);
+ addNPC(T,"Drona",0,0,-16,0xe2d4ad);
+ // Flowers placed around the grounds
+ for(let i=0;i<10;i++){
+  const a=i*2.399,r=7+(i%3)*2;
+  const x=Math.cos(a)*r,z= Math.sin(a)*r+3;
+  const f=sphere(T,x,.45,z,.25,i%2?0xffb2d0:0xffd65b);
+  pickups.push({mesh:f,x,z,got:false});
+ }
+ const gold=sphere(T,12,.7,10,.32,0xffd43d);
+ pickups.push({mesh:gold,x:12,z:10,got:false,golden:true});
+ // Trial target lane
+ createTargets(T);
+ player.position.set(state.x,0,state.z);
+}
+function addNPC(T,name,x,y,z,color){
+ const g=new T.Group();g.position.set(x,y,z);scene.add(g);
+ const b=new T.Mesh(new T.CylinderGeometry(.34,.43,1.2,12),mat(T,color));b.position.y=1;g.add(b);
+ const h=new T.Mesh(new T.SphereGeometry(.32,14,12),mat(T,0xc58a61));h.position.y=1.9;g.add(h);
+ const mark=new T.Mesh(new T.SphereGeometry(.1,8,8),mat(T,0xe8bc53));mark.position.y=2.3;g.add(mark);
+ npcs.push({name,x,z,mesh:g});
+}
+function createTargets(T){
+ targets=[];
+ for(let i=0;i<5;i++){
+  const g=new T.Group();scene.add(g);
+  const disk=new T.Mesh(new T.CylinderGeometry(.75,.75,.18,24),mat(T,0xa54b32));
+  disk.rotation.x=Math.PI/2;g.add(disk);
+  const inner=new T.Mesh(new T.CylinderGeometry(.43,.43,.2,24),mat(T,0xf1cf74));
+  inner.rotation.x=Math.PI/2;inner.position.z=.02;g.add(inner);
+  const bull=new T.Mesh(new T.CylinderGeometry(.17,.17,.22,20),mat(T,0xb32e28));
+  bull.rotation.x=Math.PI/2;bull.position.z=.04;g.add(bull);
+  g.position.set(-8+i*4,2.5,-27);
+  targets.push({mesh:g,baseX:-8+i*4,phase:i*1.7,hit:false});
+ }
+}
+function startFallback(){
+ if(fallbackCanvas)return;
+ fallbackCanvas=document.createElement("canvas");
+ fallbackCanvas.width=innerWidth;fallbackCanvas.height=innerHeight;
+ fallbackCanvas.style.width="100%";fallbackCanvas.style.height="100%";
+ fallbackCanvas.style.touchAction="none";
+ $("game").innerHTML="";$("game").appendChild(fallbackCanvas);
+ fctx=fallbackCanvas.getContext("2d");
+ $("fallbackNote").style.display="block";
+}
+function fallbackDraw(){
+ if(!fctx)return;
+ const w=fallbackCanvas.width,h=fallbackCanvas.height;
+ const grad=fctx.createLinearGradient(0,0,0,h);
+ grad.addColorStop(0,"#e6a96c");grad.addColorStop(.55,"#d6a36c");grad.addColorStop(1,"#5b714a");
+ fctx.fillStyle=grad;fctx.fillRect(0,0,w,h);
+ // Distant palace silhouette
+ fctx.fillStyle="#986b49";
+ fctx.fillRect(w*.17,h*.24,w*.66,h*.3);
+ for(let i=0;i<5;i++){
+  fctx.beginPath();fctx.arc(w*(.2+i*.15),h*.24,w*.055,Math.PI,0);fctx.fill();
+ }
+ fctx.fillStyle="#e3c18a";fctx.fillRect(w*.42,h*.35,w*.16,h*.2);
+ fctx.fillStyle="#52744a";
+ for(let i=0;i<14;i++){
+  const x=((i*173)%w),y=h*.52+((i*47)%100);
+  fctx.beginPath();fctx.arc(x,y,22,0,Math.PI*2);fctx.fill();
+ }
+ // Prince
+ const px=w/2-state.x*16,pz=h*.69+state.z*4;
+ fctx.fillStyle="#247e8d";fctx.fillRect(px-15,pz-55,30,45);
+ fctx.fillStyle="#c78c61";fctx.beginPath();fctx.arc(px,pz-64,13,0,7);fctx.fill();
+ fctx.fillStyle="#e8b947";fctx.beginPath();fctx.moveTo(px-12,pz-76);fctx.lineTo(px,pz-99);fctx.lineTo(px+12,pz-76);fctx.fill();
+ fctx.fillStyle="#fff2cf";fctx.font="16px Georgia";fctx.textAlign="center";
+ fctx.fillText("HASTINAPUR · "+state.stage.toUpperCase(),w/2,35);
+ if(state.stage==="training"||state.stage==="trial"){
+  for(let i=0;i<5;i++){
+   let x=w*.25+i*w*.125+Math.sin(performance.now()/650+i)*25;
+   fctx.fillStyle="#a94e32";fctx.beginPath();fctx.arc(x,h*.34,24,0,7);fctx.fill();
+   fctx.fillStyle="#f4d68a";fctx.beginPath();fctx.arc(x,h*.34,12,0,7);fctx.fill();
+   fctx.fillStyle="#a32e26";fctx.beginPath();fctx.arc(x,h*.34,5,0,7);fctx.fill();
+  }
+ }
+}
+
+function loop(now){
+ if(!state.started)return;
+ requestAnimationFrame(loop);
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ if(paused)return;
+ update(dt,now);
+ if(three&&renderer&&scene&&camera){
+  renderer.render(scene,camera);
+ }else fallbackDraw();
+}
+function update(dt,now){
+ shotCooldown=Math.max(0,shotCooldown-dt);
+ if(three&&player){
+  const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+moveZ;
+  const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+moveX;
+  const len=Math.hypot(forward,side)||1;
+  const speed=7;
+  const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)/len;
+  const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)/len;
+  player.position.x=clamp(player.position.x+dx*speed*dt,-21,21);
+  player.position.z=clamp(player.position.z+dz*speed*dt,-21,20);
+  player.rotation.y=yaw;
+  state.x=player.position.x;state.z=player.position.z;
+  const moving=Math.abs(forward)+Math.abs(side)>.1;
+  player.position.y=moving?Math.abs(Math.sin(now*.012))*.045:0;
+  camera.position.x+=(player.position.x+Math.sin(yaw)*5-camera.position.x)*Math.min(1,dt*5);
+  camera.position.y+=(3.2-camera.position.y)*Math.min(1,dt*4);
+  camera.position.z+=(player.position.z+Math.cos(yaw)*7-camera.position.z)*Math.min(1,dt*5);
+  camera.lookAt(player.position.x,1.3,player.position.z);
+  for(const t of targets){
+   if(!t.hit)t.mesh.position.x=t.baseX+Math.sin(now/850+t.phase)*2.5;
+  }
+  for(const p of pickups){
+   if(p.got)continue;
+   p.mesh.rotation.y+=dt*1.8;
+   const dist=Math.hypot(player.position.x-p.x,player.position.z-p.z);
+   if(dist<1.3){
+    p.got=true;p.mesh.visible=false;
+    if(p.golden){state.golden=true;state.dharma+=10;showToast("The hidden Golden Lotus is yours!");}
+    else{state.flowers++;state.score+=10;showToast("Sacred flower collected!");}
+    updateHUD();saveGame();checkProgress();
+   }
+  }
+  updateArrows(dt);
+  windTimer+=dt;
+  if(windTimer>4){windTimer=0;wind=(Math.random()-.5)*2.2}
+  $("wind").textContent="WIND "+(wind>=0?"→ ":"← ")+Math.abs(wind).toFixed(1);
+ }
+ fpsFrames++;
+ fpsTime+=dt;
+ if(fpsTime>2){
+  const fps=fpsFrames/fpsTime;
+  if(fps<28&&qualityLevel>0){qualityLevel--;if(renderer)renderer.setPixelRatio(1);$("quality").textContent="Graphics: Low";}
+  else if(fps>52&&qualityLevel<2){qualityLevel++;if(renderer)renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));$("quality").textContent="Graphics: "+(qualityLevel===2?"High":"Medium")}
+  fpsFrames=0;fpsTime=0;
+ }
+}
+function updateArrows(dt){
+ for(let i=arrows.length-1;i>=0;i--){
+  const a=arrows[i];a.vel.y-=9.8*dt;a.vel.x+=wind*.25*dt;
+  a.mesh.position.addScaledVector(a.vel,dt);
+  a.mesh.rotation.set(0,Math.atan2(a.vel.x,a.vel.z),-Math.atan2(a.vel.y,Math.hypot(a.vel.x,a.vel.z)));
+  let removed=false;
+  for(const t of targets){
+   if(t.hit)continue;
+   if(a.mesh.position.distanceTo(t.mesh.position)<.9){
+    t.hit=true;t.mesh.scale.setScalar(.75);
+    state.hits++;state.score+=100;state.dharma=Math.min(100,state.dharma+1);
+    tone(660,.16,"triangle");showToast("Bullseye! +100 points");
+    saveGame();updateHUD();checkArchery();
+    removed=true;break;
+   }
+  }
+  if(removed||a.mesh.position.y<-.3||a.mesh.position.length()>100){
+   scene.remove(a.mesh);arrows.splice(i,1);
+  }
+ }
+}
+function checkArchery(){
+ const required=state.stage==="trial"?5:3;
+ if(state.hits>=required){
+  state.hits=0;
+  if(state.stage==="training"){
+   if(state.archeryLevel<3){state.archeryLevel++;targets.forEach(t=>{t.hit=false;t.mesh.scale.setScalar(1)});showToast("Training level "+state.archeryLevel+" begins!")}
+   else{state.stage="garden";state.metDrona=true;showToast("Training complete. Explore the sacred garden.");}
+  }else if(state.stage==="trial"){
+   state.stage="ending";state.completed=true;
+   say("Drona","You have shown patience, focus and discipline. The trial is complete.","तुमने धैर्य, एकाग्रता और अनुशासन दिखाया है।");
+   say("Bhishma","Remember: skill is greatest when guided by Dharma.","याद रखो: धर्म के मार्गदर्शन में ही कौशल महान बनता है।");
+  }
+  updateHUD();saveGame();
+ }
+}
+function checkProgress(){
+ if(state.flowers>=10&&state.golden&&state.stage==="garden"){
+  state.stage="trial";state.trial=true;
+  targets.forEach(t=>{t.hit=false;t.mesh.scale.setScalar(1)});
+  say("Drona","The Grand Trial awaits. Five moving targets stand between you and victory.","महापरीक्षा तुम्हारी प्रतीक्षा कर रही है।");
+  updateHUD();saveGame();
+ }
+ if(state.stage==="courtyard"&&state.metBhishma&&state.metKunti){
+  state.stage="training";updateHUD();saveGame();
+  showToast("The elders have sent you to Drona.");
+ }
+}
+function interact(){
+ if(!state.started||paused)return;
+ if(state.stage==="courtyard"){
+  const near=npcs.find(n=>Math.hypot(state.x-n.x,state.z-n.z)<3.2);
+  if(!near){showToast("Explore the courtyard and approach the elders.");return}
+  if(near.name==="Bhishma"){
+   state.metBhishma=true;state.dharma+=5;
+   say("Bhishma Pitamah","A true warrior protects those who cannot protect themselves. Will you remember this?","सच्चा योद्धा उनकी रक्षा करता है जो अपनी रक्षा नहीं कर सकते।");
+   say("Bhishma Pitamah","Good. Now seek Kunti's wisdom.","अच्छा। अब कुंती से ज्ञान प्राप्त करो।");
+  }else if(near.name==="Kunti"){
+   state.metKunti=true;state.dharma+=5;
+   say("Kunti","Never let pride become greater than kindness. Choose courage with compassion.","अहंकार को दया से बड़ा मत होने देना। करुणा के साथ साहस चुनना।");
+  }
+  updateHUD();saveGame();checkProgress();
+ }else if(state.stage==="training"){
+  if(!state.metDrona){
+   state.metDrona=true;
+   say("Dronacharya","An archer must see beyond the target. Watch its movement. Feel the wind. Aim with patience.","धनुर्धर को लक्ष्य से आगे देखना चाहिए। हवा को समझो और धैर्य से निशाना लगाओ।");
+   say("Dronacharya","Complete three rounds. Your camera direction is your aim. Release an arrow when ready.","तीन चरण पूरे करो। कैमरे की दिशा ही तुम्हारा निशाना है।");
+   $("aim").style.display="block";$("wind").style.display="block";
+  }else showToast("Press Space or RELEASE ARROW to shoot.");
+ }else if(state.stage==="garden"){
+  showToast("Search the garden for all ten flowers and the golden lotus.");
+ }else if(state.stage==="trial"){
+  showToast("The Grand Trial: hit five moving targets!");
+ }else if(state.stage==="ending"){
+  say("Narrator","The young prince has taken his first step on the path of Dharma. Your journey has only begun.","युवराज ने धर्म के मार्ग पर पहला कदम रखा है। यात्रा अभी आरंभ हुई है।");
+ }
+}
+function shoot(){
+ if(!state.started||paused||shotCooldown>0)return;
+ if(state.stage!=="training"&&state.stage!=="trial"){
+  showToast("Archery is available during Drona's training and the Grand Trial.");return;
+ }
+ if(!three||!camera){
+  const hit=targets[Math.floor(Math.random()*targets.length)];
+  state.score+=100;state.hits++;tone(600,.1);
+  showToast("Arrow released! +100");
+  updateHUD();checkArchery();saveGame();return;
+ }
+ try{
+  const T=window.__THREE__;
+  const origin=camera.position.clone();
+  const direction=new (camera.position.constructor===Object?Object:Function)();
+ }catch(e){}
+ // Camera's world direction gives true free aiming.
+ const dir=new (camera.position.constructor)(0,0,-1);
+ camera.getWorldDirection(dir);
+ const arrowGeo=new (player.children[0].geometry.constructor)(.055,.055,1,6);
+ const arrowMat=new (player.children[0].material.constructor)({color:0x8a4a20});
+ const mesh=new (player.children[0].constructor)(arrowGeo,arrowMat);
+ mesh.position.copy(camera.position).addScaledVector(dir,.9);
+ scene.add(mesh);
+ arrows.push({mesh,vel:dir.multiplyScalar(23)});
+ shotCooldown=.38;tone(220,.08,"triangle");tone(520,.1,"sine");
+}
+function startArchery(){
+ $("aim").style.display="block";$("wind").style.display="block";
+}
+function pauseGame(){
+ paused=!paused;$("pausePanel").style.display=paused?"flex":"none";
+ if(!paused)last=performance.now();
+}
+$("pause").onclick=pauseGame;
+$("resume").onclick=pauseGame;
+$("soundToggle").onclick=()=>{
+ soundOn=!soundOn;$("soundToggle").textContent="SOUND: "+(soundOn?"ON":"OFF");
+ if(!soundOn)safe(()=>speechSynthesis.cancel());else initAudio();
+};
+$("backMenu").onclick=()=>{
+ paused=false;saveGame();$("pausePanel").style.display="none";
+ state.started=false;$("hud").style.display="none";$("controls").style.display="none";$("menu").style.display="flex";
+};
+$("interact").onclick=interact;
+$("shoot").onclick=shoot;
+
+// Keyboard controls
+window.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+ if(e.code==="KeyE"&&!e.repeat)interact();
+ if(e.code==="Space"&&!e.repeat)shoot();
+ if(e.code==="Escape"&&!e.repeat&&state.started)pauseGame();
+});
+window.addEventListener("keyup",e=>keys[e.code]=false);
+
+// Mouse camera drag and click-to-shoot
+let dragging=false,lastX=0,lastY=0;
+$("game").addEventListener("pointerdown",e=>{
+ if(!state.started||paused)return;
+ dragging=true;lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener("pointerup",()=>dragging=false);
+window.addEventListener("pointermove",e=>{
+ if(!dragging||!state.started||paused)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ lastX=e.clientX;lastY=e.clientY;
+ yaw-=dx*.004;pitch=clamp(pitch-dy*.003,-.65,.45);
+ if(camera)camera.rotation.order="YXZ";
+});
+// Camera uses yaw-following orbit; drag changes the look direction.
+window.addEventListener("pointermove",e=>{
+ if(dragging&&three&&camera){
+  camera.rotation.order="YXZ";
+  camera.rotation.y=yaw;
+  camera.rotation.x=pitch;
+ }
+});
+
+// Mobile joystick
+let joyPointer=null;
+$("joystick").addEventListener("pointerdown",e=>{
+ joyPointer=e.pointerId;$("joystick").setPointerCapture(e.pointerId);joyMove(e);
+});
+$("joystick").addEventListener("pointermove",e=>{if(e.pointerId===joyPointer)joyMove(e)});
+function joyMove(e){
+ const r=$("joystick").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=40;
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ $("stick").style.left=(35+dx)+"px";$("stick").style.top=(35+dy)+"px";
+ moveX=dx/max;moveZ=-dy/max;
+}
+function resetJoy(){
+ joyPointer=null;moveX=0;moveZ=0;$("stick").style.left="35px";$("stick").style.top="35px";
+}
+$("joystick").addEventListener("pointerup",resetJoy);
+$("joystick").addEventListener("pointercancel",resetJoy);
+
+// Touch drag for camera; joystick is excluded.
+let touchLook=null;
+$("game").addEventListener("touchstart",e=>{
+ if(e.touches.length&&e.target=== $("game")){
+  const t=e.touches[0];touchLook={x:t.clientX,y:t.clientY};
+ }
+},{passive:true});
+$("game").addEventListener("touchmove",e=>{
+ if(!touchLook||!e.touches.length)return;
+ const t=e.touches[0],dx=t.clientX-touchLook.x,dy=t.clientY-touchLook.y;
+ touchLook={x:t.clientX,y:t.clientY};yaw-=dx*.004;pitch=clamp(pitch-dy*.003,-.65,.45);
+},{passive:true});
+$("game").addEventListener("touchend",()=>touchLook=null);
+
+window.addEventListener("resize",()=>{
+ if(renderer&&camera){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ }
+ if(fallbackCanvas){fallbackCanvas.width=innerWidth;fallbackCanvas.height=innerHeight}
+ $("controls").style.display=innerWidth<800&&state.started?"block":"none";
+});
+window.addEventListener("beforeunload",()=>{if(state.started)saveGame()});
+
+// Recover gracefully from unexpected runtime errors.
+window.addEventListener("error",e=>{
+ console.error(e.error||e.message);
+ if(state.started)showToast("A graphics issue occurred; your journey can continue.");
+});
+window.addEventListener("unhandledrejection",e=>{
+ console.warn("Handled async failure:",e.reason);
+ if(state.started)showToast("An optional feature could not load. Gameplay remains active.");
+});
+
+updateHUD();
+</script>
+</body>
+</html>
