@@ -203,7 +203,7 @@ label{display:flex;justify-content:space-between;gap:20px;margin:14px 0;font-wei
 <div id="adOverlay" class="hidden"><div class="adbox"><div style="font-size:13px;letter-spacing:.2em;color:#fbbf24;font-weight:900" id="adKind">TEST AD</div>
 <h2 id="adTitle">Nightmare Studio</h2><p id="adText">This is a test ad. Real ads appear here after an ad account is approved and IDs are added in ads-config.js.</p>
 <div class="adbar"><i id="adProg"></i></div><div class="row"><button id="adClose" class="hidden">Close ✕</button><button id="adSkip">Skip ad</button></div></div></div>
-<div class="panel hidden" id="result"><div class="card" style="text-align:center"><canvas id="resChar" width="180" height="180" style="width:150px;height:150px;display:block;margin:0 auto"></canvas><h1 id="resTitle" style="font-size:42px">VICTORY</h1><p class="sub" id="resText"></p><div class="row" id="resStats"></div><div class="room-list" id="resPlayers" style="text-align:left"></div><div class="row" style="margin-top:18px"><button class="play" id="againBtn">PLAY AGAIN</button><button data-close>Menu</button></div></div></div>
+<div class="panel hidden" id="result"><div class="card" style="text-align:center"><canvas id="resChar" width="180" height="180" style="width:150px;height:150px;display:block;margin:0 auto"></canvas><h1 id="resTitle" style="font-size:42px">VICTORY</h1><p class="sub" id="resText"></p><p class="sub" id="seriesText" style="color:#fbbf24;font-weight:800"></p><div class="row" id="resStats"></div><div class="room-list" id="resPlayers" style="text-align:left"></div><div class="row" style="margin-top:18px"><button class="play" id="againBtn">PLAY AGAIN</button><button data-close>Menu</button></div></div></div>
 <div class="panel hidden" id="pause"><div class="card" style="text-align:center"><h1 style="font-size:40px">PAUSED</h1><div class="row" style="margin-top:18px"><button class="play" id="resumeBtn">RESUME</button><button id="quitBtn">Quit match</button></div></div></div>
 <script src="maps.js"></script>
 <script src="ads-config.js"></script>
@@ -401,7 +401,13 @@ function findSpot(fx,fy,avoid,minD){ // never spawn very near another player (An
    const d=(x-fx*G)**2+(y-fy*G)**2;if(d<bd){bd=d;bx=x;by=y}}
   if(bx>=0)return[bx,by]}return[G/2,G/2]}
 let revivedThisMatch=false,deathSnapshot=null,reviveTimer=null;
-function startMatch(){if(room&&room.seed)seedRandom(room.seed);audio();save.name=($("pname").value.trim()||"NightPlayer").slice(0,16);persist();
+// 3-round series (solo timed modes): one 2-min match can never reach a
+// 5:30 average session; three rounds back-to-back can (~6-7 min).
+const SERIES_ROUNDS=3;let seriesRound=0,seriesWins=0,seriesArmed=false,seriesTimer=null,seriesActive=false;
+function seriesEligible(){return !room&&mode.time>0}
+function seriesCancel(){if(seriesTimer){clearTimeout(seriesTimer);seriesTimer=null}seriesArmed=false}
+function seriesReset(){seriesCancel();seriesRound=0;seriesWins=0;seriesActive=false}
+function startMatch(){if(seriesTimer){clearTimeout(seriesTimer);seriesTimer=null}if(seriesEligible()){if(seriesArmed&&seriesRound>0&&seriesRound<SERIES_ROUNDS){seriesRound++}else{seriesRound=1;seriesWins=0}seriesActive=true}else{seriesRound=0;seriesWins=0;seriesActive=false}seriesArmed=false;if(room&&room.seed)seedRandom(room.seed);audio();save.name=($("pname").value.trim()||"NightPlayer").slice(0,16);persist();
  buildMask();owner.fill(0);trail.fill(0);markTerrDirty();players=[];parts=[];deathFx=[];elapsed=0;killsMatch=0;capturedMatch=0;shrink=1;timeLeft=mode.time;revivedThisMatch=false;deathSnapshot=null;colorById={};
  const fracs=[[.16,.16],[.84,.16],[.16,.84],[.84,.84],[.5,.13],[.13,.5],[.87,.5],[.5,.87],[.3,.5],[.7,.5]];
  const spots=[];for(const f of fracs)spots.push(findSpot(f[0],f[1],spots,30));
@@ -517,6 +523,13 @@ function endMatch(won,reason){if(!running)return;running=false;music(false);cons
   skin:me.skin.id,outfit:save.outfit||null,color:me.color,team:me.team||0,
   pct:Math.round(pct*10)/10,alive:me.alive,kills:killsMatch,final:true}});
  const showResult=()=>{$("result").classList.remove("hidden");renderResultCompare();
+ const st=$("seriesText"),ab=$("againBtn");
+ if(seriesActive&&reason!=="Quit."){if(won)seriesWins++;
+  if(seriesRound<SERIES_ROUNDS){st.textContent="🏆 SERIES Round "+seriesRound+"/"+SERIES_ROUNDS+" • Wins "+seriesWins+" • Next round 6 sec me auto-start — rukna hai to Menu dabao";ab.textContent="NEXT ROUND ▶";
+   seriesTimer=setTimeout(()=>{seriesArmed=true;startMatch()},6000)}
+  else{const bonus=seriesWins>=2?100:seriesWins===1?40:0;if(bonus){save.coins+=bonus;persist()}
+   st.textContent="🏆 SERIES COMPLETE! Wins "+seriesWins+"/"+SERIES_ROUNDS+(bonus?" • Bonus +"+bonus+" 🪙":"");ab.textContent="PLAY AGAIN";seriesActive=false}}
+ else{st.textContent="";ab.textContent="PLAY AGAIN";if(reason==="Quit.")seriesReset()}
  $("resTitle").textContent=won?"🏆 VICTORY":"MATCH OVER";$("resText").textContent=(reason||"")+" Rank #"+rank+" • "+pct.toFixed(1)+"% territory • "+killsMatch+" eliminations";
  $("resStats").innerHTML="<span class='stat'>+"+coins+" 🪙</span>"+(gemsEarned?"<span class='stat'>+"+gemsEarned+" 💎</span>":"")+"<span class='stat'>+"+xp+" XP</span><span class='stat'>Level "+save.level+"</span><br><small>Coins: match 20 + territory "+Math.round(pct*4)+" + eliminations "+(killsMatch*15)+(won?" + win 75":"")+" • Gems: level-up & every 5 wins</small>"+(rewardSkin.premium?"<span class='stat'>"+rewardSkin.name+": "+rewardSkin.boost.label+"</span>":"");
  tone(won?784:220,.5,"triangle",.1,won?1175:110);renderMenu();startResultAnim(won)};
@@ -1311,8 +1324,9 @@ function renderMenu(){$("pname").value=save.name;$("profile").innerHTML="<span c
  $("soundBtn").textContent=save.sfx?"🔊 Sound":"🔇 Muted"}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&b.id!=="boost"&&!b.disabled)haptic("tap")},true);
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{audio();$(b.dataset.open).classList.remove("hidden");renderMenu()});
-document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$("menu").classList.remove("hidden");renderMenu()});
-$("playBtn").onclick=()=>{leaveRoom();startMatch()};$("againBtn").onclick=startMatch;
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{seriesReset();document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$("menu").classList.remove("hidden");renderMenu()});
+$("playBtn").onclick=()=>{seriesReset();leaveRoom();startMatch()};
+$("againBtn").onclick=()=>{seriesCancel();if(seriesActive&&seriesRound>0&&seriesRound<SERIES_ROUNDS)seriesArmed=true;startMatch()};
 $("pauseBtn").onclick=()=>{paused=true;$("pause").classList.remove("hidden")};
 $("resumeBtn").onclick=()=>{paused=false;$("pause").classList.add("hidden");lastT=performance.now()};
 $("quitBtn").onclick=()=>{$("pause").classList.add("hidden");endMatch(false,"Quit.")};
